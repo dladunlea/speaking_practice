@@ -10,7 +10,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 ui-rounded,"SF Pro Rounded",system-ui,"Segoe UI",sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;border-radius:14px;border:2px solid var(--line);background:var(--paper);padding:9px 16px;min-height:48px}
-button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 main{max-width:1140px;margin:0 auto;padding:18px 20px}
 h1{font-size:34px;line-height:1.15;margin:4px 0 14px}
@@ -37,16 +37,20 @@ p{margin:0}
 .call.g{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);grid-template-rows:auto 1fr}
 .call.g .graph{display:block;grid-column:2;grid-row:1/3}
 .call.g .stage{height:285px}
-.you{background:#dff0e6;border-radius:18px;padding:12px 16px;font-size:21px;line-height:1.35}
-.you small{display:block;font-size:15px;color:var(--soft)}
+.you{background:#dff0e6;border-radius:18px;padding:12px 18px;display:flex;align-items:center;gap:16px;min-height:84px}
+.you span{font-weight:700;color:var(--ok)}
+.bars{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:60px}
+.bars i{flex:0 1 9px;height:100%;border-radius:9px;background:var(--ok);transform:scaleY(.1);transition:transform .11s}
 .big{color:#fff;font-size:22px;font-weight:700;min-height:66px;width:100%;background:var(--go);border-color:var(--go)}
 .big.on{background:var(--ink);border-color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row button{flex:1 1 auto}
-form{display:flex;gap:10px}
-input{font:inherit;flex:1;min-width:0;padding:10px 14px;border-radius:14px;border:2px solid var(--line);color:var(--ink);background:#fff}
+.alert{background:#fbe0dc;border-radius:14px;padding:12px 16px;font-weight:600}
+#slow[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
 .report{background:var(--paper);border-radius:22px;padding:24px;display:grid;gap:18px}
+.mini{flex:none;width:120px;height:120px;border-radius:50%;overflow:hidden;background:#fff0c2}
+.mini svg{width:100%;height:100%;display:block}
 .steps{margin:0;padding:0;list-style:none;display:grid;gap:14px}
 .steps li{display:flex;gap:16px;align-items:center;font-size:20px}
 .steps li>b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--stage);display:grid;place-items:center}
@@ -73,7 +77,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 <body>
 <main>
 <section id="home">
-  <h1>ELPAC Speaking Practice</h1>
+  <div style="display:flex;gap:16px;align-items:center"><div class="mini" id="homeface" style="width:84px;height:84px"></div><h1 style="margin:0">ELPAC Speaking Practice</h1></div>
   <h2>Talk to someone</h2><div class="tiles" id="t1"></div>
   <h2>Talk about a graph</h2><div class="tiles" id="t2"></div>
 </section>
@@ -91,11 +95,11 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
     <div class="side">
       <button class="big" id="start">Start</button>
       <div id="controls" class="side" hidden>
-        <div class="you" id="heard" hidden></div>
+        <div class="you" id="heard" hidden><div class="bars" id="bars" aria-hidden="true"></div><span id="heardNote" role="status"></span></div>
         <button class="big" id="mic">Tap to talk</button>
-        <div class="row" id="confirm" hidden><button class="primary" id="send">Send</button><button id="redo">Say it again</button></div>
-        <form id="typed" hidden><input id="text" aria-label="Your answer" autocomplete="off"><button>Send</button></form>
-        <div class="row"><button id="again">Repeat</button><button id="slow" aria-pressed="false">Slower</button><button id="hint">Help</button><button id="kbd">Type</button><button id="swap">Voice</button></div>
+        <div class="row" id="confirm" hidden><button class="primary" id="send">Next</button><button id="redo">Say it again</button></div>
+        <p class="alert" id="alert" hidden>The microphone is blocked. Ask your teacher for help.</p>
+        <div class="row"><button id="again">Repeat</button><button id="slow" aria-pressed="false">Slower</button><button id="hint">Help</button><button id="swap">Voice</button></div>
       </div>
     </div>
   </div>
@@ -107,7 +111,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 
 <section id="end" hidden>
   <div class="report">
-    <h1 style="margin:0">You finished! Get your score.</h1>
+    <div style="display:flex;gap:18px;align-items:center"><div class="mini" id="endface"></div><h1 style="margin:0">You finished! Get your score.</h1></div>
     <ol class="steps">
       <li><b>1</b><div><button class="primary" id="copy">Copy my conversation</button><p id="copied" role="status"></p></div></li>
       <li><b>2</b><p>Open the AI tool your teacher chose.</p></li>
@@ -209,41 +213,45 @@ const PEOPLE=[
   need:[{re:/put|backpack|bag|phone|write|note|alarm|remind|set|remember|will|going to/i,ask:"What can you do tonight so you don't forget?",skill:"explained a plan"}]}]}
 ];
 
+const DINO_VOICES=["Joelle","Noelle","Jenny","Samantha","Aria","Zira","Google US English","Karen"];
 const COACH={id:"coach",title:"Coach",look:{bg:"#fbe6c8",skin:"#c98f68",hair:"#7b7f8a",shirt:"#3b4a7a",style:"bun",glasses:true},voices:COACH_VOICES,pitch:.98,alt:.94};
 
+const DINO={id:"dino",title:"Dino",look:{bg:"#fff0c2",style:"dino"},voices:DINO_VOICES,pitch:1.14,alt:1.18};
+const [PARENT,TEACHER,FRIEND]=PEOPLE;
+
 /* ===================== THE SIX ASSIGNMENTS =====================
-   say = what the coach says    need = words to listen for, and the follow-up if they are missing
+   setup = what the dinosaur says (instructions)    say = what the person says    with = who the student talks to
+   need = words to listen for, and the follow-up if they are missing
    short/more = if the answer has fewer words than "short", the coach says "more"    start = what Help says */
-const HOW="Tap the red button and talk. Tap it again when you are done. Then tap send.";
-const DIRECT="Good start. Now say it directly to the person.";
+const HOW="Tap the red button and talk. Tap it again when you are done. Then tap next.";
 const SUPPORT={re:/support|true|false|\byes\b|\bno\b|\bnot\b|isn't|correct|wrong|right|agree/i,ask:"So, is the claim supported, or not supported?"};
 const PROOF={re:/\d|\b(ten|twenty|forty|sixty|seventy|six|seven|because|more|less|fewer|higher|lower|highest|most|only)\b/i,ask:"How do you know? Use details from the graph."};
 const DESCRIBE="What does the graph show? Include details from the graph in your answer.";
 const MORE="Tell me more. What other details can you see in the graph?";
 const ASSIGN=[
 {n:1,title:"Ask for something",rubrics:["speech"],each:true,
- intro:"Hi! I will tell you about three situations. Tell me exactly what you would say to the person. "+HOW,
+ intro:"Hi! I am Dino. I will tell you about three situations. Then you will meet a person. Tell the person exactly what you would say. "+HOW,
  steps:[
- {say:"Here is the first situation. You want to stay after school on Thursday for band practice. You need permission. What would you say to your parent or guardian?",start:"Can I stay"},
- {say:"Here is the next situation. You were absent yesterday. You want to know when the science project is due. What would you say to a classmate?",start:"Do you know when"},
- {say:"Here is the last situation. You do not understand question four on your math homework. What would you say to your teacher?",start:"Could you help me"}]},
+ {setup:"Here is the first situation. You want to stay after school on Thursday for band practice. You need permission. What would you say to your parent?",with:PARENT,say:"Hi! What do you need?",start:"Can I stay"},
+ {setup:"Here is the next situation. You were absent yesterday. You want to know when the science project is due. What would you say to your classmate?",with:FRIEND,as:"CLASSMATE",say:"Hey! What's up?",start:"Do you know when"},
+ {setup:"Here is the last situation. You do not understand question four on your math homework. What would you say to your teacher?",with:TEACHER,say:"Hello! How can I help you?",start:"Could you help me"}]},
 {n:2,title:"Respond to someone",rubrics:["speech"],each:true,
- intro:"Hi! I will tell you about three situations with other people. Tell me exactly what you would say. Be clear and polite. "+HOW,
+ intro:"Hi! I am Dino. I will tell you about three situations. Then a person will talk to you. Answer the person. Be clear and polite. "+HOW,
  steps:[
- {say:"Here is the first situation. You borrowed a calculator from a friend, and you forgot to bring it back today. What would you say to your friend?",start:"I'm sorry"},
- {say:"Here is the next situation. A friend asks you to play soccer today, but you have to take care of your little brother. What would you say to your friend?",start:"Thanks, but I can't"},
- {say:"Here is the last situation. Your partner wants to start the project the night before it is due. You think that is too late. What would you say to your partner?",start:"I think we should"}]},
+ {setup:"Here is the first situation. You borrowed a calculator from your friend. You forgot to bring it back today. What would you say to your friend?",with:FRIEND,say:"Hey! Do you have my calculator?",start:"I'm sorry"},
+ {setup:"Here is the next situation. Your friend wants to play soccer, but you have to take care of your little brother. What would you say to your friend?",with:FRIEND,say:"Hi! Do you want to play soccer with us today?",start:"Thanks, but I can't"},
+ {setup:"Here is the last situation. Your project partner wants to start the project the night before it is due. You think that is too late. What would you say to your partner?",with:FRIEND,as:"PARTNER",say:"Let's start our project the night before it is due. Okay?",start:"I think we should"}]},
 {n:3,title:"Keep the conversation going",rubrics:["speech"],people:true},
 {n:4,title:"Describe a graph",graph:"A",rubrics:["describe"],
- intro:"Hi! Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Here is your question.",
+ intro:"Hi! I am Dino. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
  steps:[{say:DESCRIBE,short:14,more:MORE,start:"The graph shows"},
         {say:"What is the biggest change you see in the graph? Tell me the years and the numbers.",short:6,more:"Which years, and what are the numbers?",start:"The biggest change is from"}]},
 {n:5,title:"Is the claim supported?",graph:"B",rubrics:["claim"],each:true,
- intro:"Hi! Look at the graph. Read the title, the labels, and the numbers. I will tell you two claims. Tell me if the graph supports each claim. "+HOW,
+ intro:"Hi! I am Dino. Look at the graph. Read the title, the labels, and the numbers. The coach will tell you two claims. Say if the graph supports each claim. "+HOW,
  steps:[{say:"Here is the first claim. More students walk to school than ride in a car. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"},
         {say:"Here is the next claim. The bus is the most common way to get to school. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"}]},
 {n:6,title:"Put it together",graph:"C",rubrics:["describe","claim"],
- intro:"Hi! This one is like the real test. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Here is the first question.",
+ intro:"Hi! I am Dino. This one is like the real test. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
  steps:[{say:DESCRIBE,short:14,more:MORE,start:"The graph shows"},
         {say:"Now listen to this claim. Students in grade twelve sleep more than students in grade nine. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"},
         {say:"Last question. Why do you think this happens?",short:5,more:"Tell me more about your idea.",start:"I think this happens because"}]}
@@ -252,6 +260,7 @@ const DESCRIBES=/\bi (would|will|'d) (say|ask|tell) (that|him|her|them|my|if|the
 
 /* ===================== DRAWING ===================== */
 function avatar(k){
+ if(k.style==="dino")return dino(k);
  const back={long:`<path d="M108 178C96 70 304 70 292 178C300 250 306 300 288 330H112C94 300 100 250 108 178Z"/>`,short:`<path d="M122 182C112 84 288 84 278 182Z"/>`,bun:`<g><circle cx="200" cy="74" r="34"/><path d="M116 190C104 78 296 78 284 190Z"/></g>`,curly:`<g><circle cx="118" cy="150" r="34"/><circle cx="282" cy="150" r="34"/><circle cx="110" cy="196" r="26"/><circle cx="290" cy="196" r="26"/></g>`}[k.style];
  const front={long:`<path d="M122 176C118 96 180 84 214 92C268 92 284 130 278 178C262 160 244 140 226 128C200 154 158 164 122 176Z"/>`,
   short:`<path d="M120 172C108 84 180 72 206 78C272 72 292 112 280 172C274 148 264 134 254 128C216 138 170 136 146 128C134 138 126 152 120 172Z"/>`,
@@ -270,6 +279,20 @@ function avatar(k){
 }
 
 
+function dino(k){
+ return `<svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" style="background:${k.bg}" aria-hidden="true">
+ <path d="M300 440C330 400 372 392 386 350C392 400 372 440 340 440Z" fill="#4f9d58"/>
+ <path d="M92 440C92 360 128 312 200 312S308 360 308 440Z" fill="#5fb169"/><path d="M142 440C142 376 160 340 200 340S258 376 258 440Z" fill="#fdf0c8"/>
+ <path d="M150 372H250M145 400H255" stroke="#ecd89c" stroke-width="5" stroke-linecap="round"/>
+ <path d="M108 372Q84 384 92 408M292 372Q316 384 308 408" fill="none" stroke="#4f9d58" stroke-width="20" stroke-linecap="round"/>
+ <g class="head"><g fill="#f08a3c"><path d="M176 84L200 40L224 84Z"/><path d="M130 104L132 56L174 86Z"/><path d="M270 104L268 56L226 86Z"/></g>
+ <path d="M112 178C104 108 148 76 200 76S296 108 288 178C322 196 330 226 322 256C312 300 258 318 200 318S88 300 78 256C70 226 78 196 112 178Z" fill="#6cc077"/>
+ <path d="M92 262C100 296 150 312 200 312S300 296 308 262C290 288 250 296 200 296S110 288 92 262Z" fill="#5fb169"/>
+ <g class="eyes"><circle cx="156" cy="150" r="27" fill="#fff"/><circle cx="244" cy="150" r="27" fill="#fff"/><circle cx="160" cy="153" r="14" fill="#1d2b22"/><circle cx="240" cy="153" r="14" fill="#1d2b22"/><circle cx="165" cy="147" r="5" fill="#fff"/><circle cx="245" cy="147" r="5" fill="#fff"/></g>
+ <circle cx="184" cy="208" r="5" fill="#3f8249"/><circle cx="216" cy="208" r="5" fill="#3f8249"/><g fill="#f5a68c" opacity=".7"><circle cx="112" cy="226" r="15"/><circle cx="288" cy="226" r="15"/></g>
+ <path class="smile" d="M142 246Q200 288 258 246" fill="none" stroke="#2f6338" stroke-width="7" stroke-linecap="round"/>
+ <g class="open" visibility="hidden"><ellipse class="mo" cx="200" cy="260" rx="22" ry="10" fill="#7a2a2e"/><ellipse class="to" cx="200" cy="268" rx="12" ry="4" fill="#e98a8a"/><path d="M182 247L188 257L194 247ZM206 247L212 257L218 247Z" fill="#fff"/></g></g></svg>`;
+}
 function chart(g,mini){
  const W=640,H=mini?300:470,L=mini?16:74,R=16,T=mini?16:56,B=mini?20:78,h=H-T-B,w=(W-L-R)/g.x.length,Y=v=>T+h-v/g.top*h,X=i=>L+w*(i+.5);
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.type} graph: ${g.title}" font-family="inherit" fill="#1b2a41">`;
@@ -286,25 +309,26 @@ const close=k=>avatar(k).replace('viewBox="0 0 400 440"','viewBox="0 34 400 316"
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, synth=window.speechSynthesis;
 const WORDS=SHOW_WORDS||/[?&]words\b/.test(location.search);
-let A,P,S=COACH,steps,t,answer,asked,talk=[],hints=0,repeats=0,typedCount=0,last="",slow=false,busy=false,rec=null,pending="",run=0,typing=false;
-$("t1").innerHTML=[COACH.look,PEOPLE[2].look,PEOPLE[0].look].map((k,i)=>`<a href="#${i+1}"><div class="pic" style="background:${k.bg}">${close(k)}</div><strong>${i+1}. ${ASSIGN[i].title}</strong></a>`).join("");
+let host=$("face"),A,P,S=DINO,steps,t,answer,asked,talk=[],hints=0,repeats=0,last=[],slow=false,busy=false,rec=null,pending="",run=0;
+$("homeface").innerHTML=close(DINO.look);
+$("t1").innerHTML=[PARENT.look,FRIEND.look,TEACHER.look].map((k,i)=>`<a href="#${i+1}"><div class="pic" style="background:${k.bg}">${close(k)}</div><strong>${i+1}. ${ASSIGN[i].title}</strong></a>`).join("");
 $("t2").innerHTML=["A","B","C"].map((k,i)=>`<a href="#${i+4}"><div class="pic g">${chart(GRAPHS[k],true)}</div><strong>${i+4}. ${ASSIGN[i+3].title}</strong></a>`).join("");
 $("faces").innerHTML=PEOPLE.map((p,i)=>`<button data-i="${i}"><div class="pic" style="height:230px;background:${p.look.bg}">${close(p.look)}</div><strong>${p.title}</strong></button>`).join("");
 function show(id){["home","pick","call","end","record"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
 function mode(m){$("stage").className="stage "+m;$("status").textContent={talking:"Speaking",listening:"Listening to you",ready:"Your turn",wait:"Ready"}[m]}
-function face(c){S=c;$("face").innerHTML=avatar(c.look);$("stage").style.background=c.look.bg}
+function face(c){S=c;host=$("face");host.innerHTML=avatar(c.look);$("stage").style.background=c.look.bg}
 
 /* ===================== PAGES: #1 to #6 ===================== */
-const NOT_HEARD="I did not hear you. Tap the red button and try again.",NO_MIC="The microphone is not working here. Type your answer, or use the microphone on your keyboard.",DONE="You finished! Tap copy my conversation. Then paste it into your A I tool to get your score and feedback.";
-const HERE="I am right here! Say it to me.",helpLine=x=>"You can start like this. "+x.replace("…","")+"...",introFor=(a,p)=>a.people?`Hi! Listen to your goal. ${p.goal} ${HOW} Here we go.`:a.intro;
+const NOT_HEARD="I did not hear you. Tap the red button and try again.",NO_MIC="The microphone is not working. Please ask your teacher for help.",DONE="You finished! I saved your whole conversation. Tap copy my conversation. Then open your A I tool, and paste it one time to get your score and feedback.";
+const HERE="I am right here! Say it to me.",helpLine=x=>"You can start like this. "+x.replace("…","")+"...",introFor=(a,p)=>a.people?`Hi! I am Dino. Listen to your goal. ${p.goal} ${HOW} Here we go.`:a.intro;
 /* every spoken line, with its file name; the same words by the same person share one file */
 const FILES=new Map(),LINES=[];
 function addLine(c,file,x){const k=c.id+"|"+x;if(x&&!FILES.has(k)){FILES.set(k,file);LINES.push({c,file,x})}}
 ASSIGN.forEach(a=>(a.people?PEOPLE:[null]).forEach(p=>{
- const c=p||COACH,id=p?"a3-"+p.id:"a"+a.n;addLine(COACH,id+"-intro",introFor(a,p));
- (p?p.turns:a.steps).forEach((q,i)=>{const n=`${id}-q${i+1}`;addLine(c,n,q.say);(q.need||[]).forEach((d,j)=>addLine(c,`${n}-ask${j+1}`,d.ask));addLine(c,n+"-more",q.more);addLine(c,n+"-help",helpLine(q.start))});
- if(p){addLine(c,id+"-direct",HERE);addLine(c,id+"-bye",p.bye)}}));
-addLine(COACH,"direct",DIRECT);[COACH,...PEOPLE].forEach(c=>{addLine(c,c.id+"-not-heard",NOT_HEARD);addLine(c,c.id+"-no-mic",NO_MIC)});addLine(COACH,"finished",DONE);
+ const id=p?"a3-"+p.id:"a"+a.n;addLine(DINO,id+"-intro",introFor(a,p));
+ (p?p.turns:a.steps).forEach((q,i)=>{const n=`${id}-q${i+1}`,c=p||q.with||COACH;addLine(DINO,n+"-setup",q.setup);addLine(c,n,q.say);(q.need||[]).forEach((d,j)=>addLine(c,`${n}-ask${j+1}`,d.ask));addLine(c,n+"-more",q.more);addLine(DINO,n+"-help",helpLine(q.start))});
+ if(p)addLine(p,id+"-bye",p.bye)}));
+PEOPLE.forEach(p=>addLine(p,p.id+"-here",HERE));addLine(DINO,"not-heard",NOT_HEARD);addLine(DINO,"no-mic",NO_MIC);addLine(DINO,"finished",DONE);
 function recordList(){
  $("lines").innerHTML="";LINES.forEach(l=>{const d=document.createElement("div"),a=document.createElement("div"),q=document.createElement("p"),b=document.createElement("button");d.className="who";
   a.innerHTML=`<strong>${l.c.title}</strong><br><code>${l.file}.mp3</code>`;q.textContent=l.x;b.textContent="Copy words";b.onclick=()=>navigator.clipboard.writeText(l.x).then(()=>b.textContent="Copied");d.append(a,q,b);$("lines").append(d)});show("record");
@@ -317,22 +341,21 @@ function route(){
 }
 function open_(){
  $("name").textContent=`${A.n}. ${A.title}`;$("grid").className="call"+(A.graph?" g":"");$("graph").innerHTML=A.graph?chart(GRAPHS[A.graph]):"";
- face(COACH);mode("wait");$("cap").hidden=true;$("start").hidden=false;$("controls").hidden=true;show("call");
+ face(DINO);mode("wait");$("cap").hidden=true;$("start").hidden=false;$("controls").hidden=true;show("call");
 }
 window.onhashchange=route;
 $("faces").onclick=e=>{const b=e.target.closest("button");if(b){P=PEOPLE[b.dataset.i];open_();begin()}};
 $("start").onclick=()=>begin();
 async function begin(){
- talk=[];hints=repeats=typedCount=0;t=0;steps=A.people?P.turns:A.steps;$("start").hidden=true;$("controls").hidden=false;resetInput();face(COACH);
+ talk=[];hints=repeats=0;t=0;steps=A.people?P.turns:A.steps;$("start").hidden=true;$("controls").hidden=false;resetInput();
  if(RECORDED&&synth)synth.speak(new SpeechSynthesisUtterance(""));
- await speak(introFor(A,P));
- if(A.people)face(P);ask();
+ await play([[DINO,introFor(A,P)]]);ask();
 }
 
 /* ===================== VOICE OUT ===================== */
 let mouthTimer;
 function mouth(on){
- clearInterval(mouthTimer);const f=$("face"),o=f.querySelector(".open"),s=f.querySelector(".smile");if(!o)return;
+ clearInterval(mouthTimer);const f=host,o=f.querySelector(".open"),s=f.querySelector(".smile");if(!o)return;
  o.setAttribute("visibility",on?"visible":"hidden");s.setAttribute("visibility",on?"hidden":"visible");
  if(on)mouthTimer=setInterval(()=>{const h=2+Math.random()*13,w=16+Math.random()*9;const m=o.querySelector(".mo"),g=o.querySelector(".to");
   m.setAttribute("ry",h);m.setAttribute("rx",w);g.setAttribute("ry",h*.35);g.setAttribute("cy",264+h*.55)},105);
@@ -351,62 +374,75 @@ const player=new Audio();
 function speak(text){
  const id=++run;stopListening();lock(true);mode("talking");mouth(true);$("cap").textContent=text;$("cap").hidden=!WORDS;
  return new Promise(done=>{
-  const rate=slow?.72:.94,guess=1200+text.length*78/rate;let over=false,began=false;
+  const rate=slow?.5:.98,parts=slow?text.match(/[^.?!]+[.?!]+(\.\.)?|[^.?!]+$/g).map(x=>x.trim()).filter(Boolean):[text],guess=1200+text.length*78/rate+(slow?parts.length*700:0);let over=false,began=false;
   const fin=()=>{if(over)return;over=true;clearTimeout(w0);clearTimeout(w1);clearTimeout(w2);if(id!==run)return;mouth(false);lock(false);mode("ready");done()};
   const w0=setTimeout(()=>{if(!began&&id===run)$("cap").hidden=false},synth?2500:0),w1=setTimeout(()=>{if(!began)fin()},guess),w2=setTimeout(fin,guess*2.2+2500);
   const file=RECORDED&&FILES.get(S.id+"|"+text);
   if(file){let used=false;const back=()=>{if(!used&&id===run&&!over){used=true;device()}};
    player.onplaying=()=>{began=true;if(id===run)$("cap").hidden=!WORDS};player.onended=fin;player.onerror=back;
-   player.src=`audio/${file}.mp3`;player.playbackRate=player.defaultPlaybackRate=slow?.8:1;player.play().catch(back)}
+   player.src=`audio/${file}.mp3`;player.playbackRate=player.defaultPlaybackRate=slow?.65:1;player.play().catch(back)}
   else device();
   function device(){
   if(!synth)return;
-  synth.cancel();const u=new SpeechSynthesisUtterance(text),c=voice();if(c.v)u.voice=c.v;u.lang=c.v?c.v.lang:"en-US";u.rate=rate;u.pitch=c.p;
-  u.onstart=()=>{began=true;if(id===run)$("cap").hidden=!WORDS};u.onend=fin;window._u=u;synth.speak(u);
+  synth.cancel();const c=voice();let i=0;
+  (function next(){
+   if(id!==run||over)return;const u=new SpeechSynthesisUtterance(parts[i++]);if(c.v)u.voice=c.v;u.lang=c.v?c.v.lang:"en-US";u.rate=rate;u.pitch=c.p;
+   u.onstart=()=>{began=true;if(id===run){$("cap").hidden=!WORDS;mouth(true)}};
+   u.onend=()=>{if(i>=parts.length)return fin();if(id===run)mouth(false);setTimeout(next,650)};window._u=u;synth.speak(u)})();
   }
  });
 }
 function hush(){run++;player.pause();if(synth)synth.cancel();mouth(false);lock(false)}
 
 /* ===================== VOICE IN ===================== */
-function stopListening(){if(rec){const r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch(e){}}$("mic").classList.remove("on");$("mic").textContent="Tap to talk"}
-function noMic(){typing=true;resetInput();speak(NO_MIC)}
+function stopListening(){if(rec){const r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch(e){}}$("mic").classList.remove("on");$("mic").textContent="Tap to talk";bars(false);$("heard").hidden=true}
+function noMic(){resetInput();$("alert").hidden=false;aside(NO_MIC)}
 $("mic").onclick=()=>{
  if(rec){rec.stop();return}
  if(!SR)return noMic();
  pending="";const r=rec=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;
- r.onresult=e=>{pending=Array.from(e.results).map(x=>x[0].transcript).join(" ").replace(/\s+/g," ").trim();heard(pending)};
- r.onerror=e=>{if(r!==rec)return;const bad=/not-allowed|service|audio-capture|network|language/.test(e.error);stopListening();mode("ready");if(bad)noMic();else speak(NOT_HEARD)};
- r.onend=()=>{if(r!==rec)return;stopListening();mode("ready");if(pending){$("mic").hidden=true;$("confirm").hidden=false}else speak(NOT_HEARD)};
- try{r.start();mode("listening");$("mic").classList.add("on");$("mic").textContent="Tap when you are done"}catch(e){stopListening();noMic()}
+ r.onspeechstart=()=>heard();
+ r.onresult=e=>{pending=Array.from(e.results).map(x=>x[0].transcript).join(" ").replace(/\s+/g," ").trim();heard()};
+ r.onerror=e=>{if(r!==rec)return;const bad=/not-allowed|service|audio-capture|network|language/.test(e.error);stopListening();mode("ready");if(bad)noMic();else aside(NOT_HEARD)};
+ r.onend=()=>{if(r!==rec)return;stopListening();mode("ready");if(pending){$("mic").hidden=true;$("confirm").hidden=false;$("heard").hidden=false;$("heardNote").textContent="I heard you!"}else aside(NOT_HEARD)};
+ try{r.start();mode("listening");$("mic").classList.add("on");$("mic").textContent="Tap when you are done";$("heardNote").textContent="";$("heard").hidden=false;bars(true)}catch(e){stopListening();noMic()}
 };
-function heard(x){$("heard").hidden=false;$("heard").innerHTML="<small>You said</small>";$("heard").append(x)}
+/* sound bars: they jump only when the browser is really picking up speech; the words are never shown */
+$("bars").innerHTML="<i></i>".repeat(17);
+let level=0,barTimer;
+function bars(on){clearInterval(barTimer);level=0;const b=[...$("bars").children];
+ const draw=()=>{b.forEach((e,i)=>{const mid=1-Math.abs(i-8)/11;e.style.transform=`scaleY(${Math.max(.1,Math.min(1,level*mid*(.35+Math.random()*.75)))})`});level=Math.max(on?.14:.1,level*.86)};
+ draw();if(on)barTimer=setInterval(draw,110)}
+function heard(){level=1}
 $("send").onclick=()=>take(pending);
 $("redo").onclick=()=>{resetInput();$("mic").click()};
-$("typed").onsubmit=e=>{e.preventDefault();const v=$("text").value.trim();if(v&&!busy){$("text").value="";take(v)}};
-$("kbd").onclick=()=>{typing=!typing;stopListening();if(!busy)mode("ready");resetInput();if(typing)$("text").focus()};
-function resetInput(){pending="";$("heard").hidden=true;$("confirm").hidden=true;$("mic").hidden=typing;$("typed").hidden=!typing;$("kbd").textContent=typing?"Microphone":"Type"}
+function resetInput(){pending="";$("heard").hidden=true;$("confirm").hidden=true;$("alert").hidden=true;$("mic").hidden=false}
 
 /* ===================== CONVERSATION ===================== */
-function line(x){resetInput();last=x;talk.push({who:S===COACH?"COACH":S.title.replace(/^A /,"").toUpperCase(),x});return speak(x)}
-function ask(){answer=[];asked=false;return line(steps[t].say)}
+/* play a list of [who, words]; Dino gives instructions, people have the conversation */
+async function play(seq){for(const [c,x] of seq){face(c);await speak(x)}}
+const other=()=>A.people?P:steps[t].with||COACH;
+const label=c=>c===DINO?"INSTRUCTIONS":c!==COACH&&!A.people&&steps[t].as||c.title.replace(/^A /,"").toUpperCase();
+function line(...seq){resetInput();last=seq;seq.forEach(([c,x])=>talk.push({who:label(c),x}));return play(seq)}
+async function aside(x){const c=other();await play([[DINO,x]]);face(c);mode("ready")}
+function ask(){answer=[];asked=false;const q=steps[t],c=other();return q.setup?line([DINO,q.setup],[c,q.say]):line([c,q.say])}
 function take(x){
- if(!x||busy)return;stopListening();answer.push(x);talk.push({who:"STUDENT",x});if(typing)typedCount++;
+ if(!x||busy)return;stopListening();answer.push(x);talk.push({who:"STUDENT",x});
  const T=steps[t],all=answer.join(" ").replace(/[\u2018\u2019]/g,"'"),miss=(T.need||[]).find(n=>!n.re.test(all));
  const desc=(A.people||A.n<3)&&DESCRIBES.test(all),short=T.short&&all.split(/\s+/).length<T.short;
- if(!asked&&(desc||miss||short)){asked=true;return line(desc?(A.people?HERE:DIRECT):miss?miss.ask:T.more)}
- t++;if(t<steps.length)return ask();
- (A.people?line(P.bye):Promise.resolve()).then(finish);
+ if(!asked&&(desc||miss||short)){asked=true;return line([other(),desc?HERE:miss?miss.ask:T.more])}
+ if(t<steps.length-1){t++;return ask()}
+ (A.people?line([P,P.bye]):Promise.resolve()).then(finish);
 }
-$("again").onclick=()=>{repeats++;speak(last)};
-$("slow").onclick=()=>{slow=!slow;$("slow").setAttribute("aria-pressed",slow);$("slow").textContent=slow?"Faster":"Slower";if(!busy)speak(last)};
-$("hint").onclick=()=>{hints++;speak(helpLine(steps[Math.min(t,steps.length-1)].start))};
+$("again").onclick=()=>{repeats++;resetInput();play(last)};
+$("slow").onclick=()=>{slow=!slow;$("slow").setAttribute("aria-pressed",slow);$("slow").textContent=slow?"Normal speed":"Slower";if(!busy)play(last)};
+$("hint").onclick=()=>{hints++;aside(helpLine(steps[t].start))};
 $("swap").onclick=()=>{const all=english();if(!all.length)return;const now=voice().v,i=all.findIndex(v=>now&&v.name===now.name);
- picks[S.id]=all[(i+1)%all.length].name;try{localStorage.setItem("talkVoices",JSON.stringify(picks))}catch(e){}speak(last)};
+ picks[S.id]=all[(i+1)%all.length].name;try{localStorage.setItem("talkVoices",JSON.stringify(picks))}catch(e){}play(last)};
 
 /* ===================== WHAT GETS COPIED ===================== */
 function copyText(){
- const g=A.graph&&GRAPHS[A.graph],mine=talk.filter(l=>l.who==="STUDENT").length;
+ const g=A.graph&&GRAPHS[A.graph];
  const score=A.people?"Give ONE score for how well the student did the goal in the whole conversation."
   :A.n===4?"Give ONE score for the description. Use both of the student's answers together."
   :A.n===6?"Give a score for question 1 (describe the graph) and a score for question 2 (the claim). Do not score question 3."
@@ -436,12 +472,12 @@ Remind me that this is a practice score, not a real ELPAC score.
 CONVERSATION
 ${talk.map(l=>`${l.who}: ${l.x}`).join("\n")}
 
-(${mine-typedCount} answers spoken, ${typedCount} typed. Questions repeated: ${repeats}. Help used: ${hints}.)`;
+(Questions repeated: ${repeats}. Help used: ${hints}.)`;
 }
 function finish(){
  show("end");$("copied").textContent="";$("plain").hidden=true;$("copy").textContent="Copy my conversation";
  $("talk").innerHTML="";talk.forEach(l=>{const p=document.createElement("p");if(l.who==="STUDENT")p.className="me";p.textContent=l.x;$("talk").append(p)});
- S=COACH;speak(DONE);
+ S=DINO;host=$("endface");host.innerHTML=close(DINO.look);speak(DONE);
 }
 $("copy").onclick=async()=>{
  const x=copyText(),box=$("plain");let ok=false;box.value=x;
