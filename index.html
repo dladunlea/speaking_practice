@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ELPAC Speaking Practice</title>
+<title>Speaking Practice</title>
 <style>
 :root{--ink:#1b2a41;--soft:#566579;--line:#d5dde8;--paper:#fff;--page:#eef3f8;--go:#c8402f;--ok:#1d7a4c;--stage:#cfe4f5}
 *{box-sizing:border-box}
@@ -48,7 +48,7 @@ p{margin:0}
 .alert{background:#fbe0dc;border-radius:14px;padding:12px 16px;font-weight:600}
 .primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
 .report{background:var(--paper);border-radius:22px;padding:24px;display:grid;gap:18px}
-.mini{flex:none;width:120px;height:120px;border-radius:50%;overflow:hidden;background:#fff0c2}
+.mini{flex:none;width:120px;height:120px;border-radius:50%;overflow:hidden;background:#ffdf8c}
 .mini svg{width:100%;height:100%;display:block}
 .steps{margin:0;padding:0;list-style:none;display:grid;gap:14px}
 .steps li{display:flex;gap:16px;align-items:center;font-size:20px}
@@ -67,24 +67,26 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 .item div{flex:1}.item strong{font-size:20px}
 .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
-.dino *{transform-box:fill-box}
-.dino .look{animation:look 7s ease-in-out infinite}
-@keyframes look{0%,14%,100%{transform:translate(0,0)}18%,32%{transform:translate(-10px,0)}36%,50%{transform:translate(10px,-2px)}54%,66%{transform:translate(0,0)}70%,80%{transform:translate(5px,-9px)}84%,94%{transform:translate(0,3px)}}
-.dino .lid{animation:lid 4.2s infinite}
+.hen *{transform-box:fill-box}
+.hen .look{animation:look 7s ease-in-out infinite}
+@keyframes look{0%,14%,100%{transform:translate(0,0)}18%,32%{transform:translate(-7px,0)}36%,50%{transform:translate(6px,-1px)}54%,66%{transform:translate(0,0)}70%,80%{transform:translate(3px,-6px)}84%,94%{transform:translate(0,3px)}}
+.hen .lid{animation:lid 4.2s infinite}
 @keyframes lid{0%,44%,50%,90%,93%,96%,100%{transform:translateY(0)}47%,91.5%,94.5%{transform:translateY(62px)}}
-.dino .body{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.hen .body{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{50%{transform:scaleY(1.025)}}
-.dino .tail{transform-origin:15% 100%;animation:wag 1.8s ease-in-out infinite}
+.hen .tail{transform-origin:15% 100%;animation:wag 1.8s ease-in-out infinite}
 @keyframes wag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(10deg)}}
-.dino .arm{animation:arm 3.2s ease-in-out infinite}
-.dino .arm.l{transform-origin:100% 0}.dino .arm.r{transform-origin:0 0;--s:-1}
+.hen .comb{transform-origin:50% 100%;animation:jiggle 1.4s ease-in-out infinite}
+@keyframes jiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.hen .arm{animation:arm 3.2s ease-in-out infinite}
+.hen .arm.l{transform-origin:100% 0}.hen .arm.r{transform-origin:0 0;--s:-1}
 @keyframes arm{50%{transform:rotate(calc(var(--s,1)*7deg))}}
-.talking .dino .arm{animation:chat 1.1s ease-in-out infinite}
-.talking .dino .arm.r{animation-delay:-.45s}
-@keyframes chat{0%,100%{transform:rotate(0)}50%{transform:rotate(calc(var(--s,1)*48deg))}}
-.dino .head{transform-box:view-box;animation:sway 5s ease-in-out infinite}
+.talking .hen .arm{animation:chat .7s ease-in-out infinite}
+.talking .hen .arm.r{animation-delay:0s}
+@keyframes chat{0%,100%{transform:rotate(0)}50%{transform:rotate(calc(var(--s,1)*38deg))}}
+.hen .head{transform-box:view-box;animation:sway 5s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
-.talking .dino .head{animation:bob 1.5s ease-in-out infinite}
+.talking .hen .head{animation:bob 1.5s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:rotate(-3.5deg)}25%{transform:translateY(5px)}50%{transform:rotate(3.5deg)}75%{transform:translateY(5px)}}
 .head{transform-origin:200px 300px;transition:transform .5s}
 .talking .head{animation:nod 1.7s ease-in-out infinite}
@@ -92,15 +94,16 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 .listening .head{transform:rotate(4deg)}
 @media(max-width:820px){.call,.call.g{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.call.g .graph{grid-column:1;grid-row:auto}.stage,.call.g .stage{height:270px}.tiles{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.tiles{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.head,.eyes,.dino *{animation:none!important;transition:none}}
+@media(prefers-reduced-motion:reduce){.head,.eyes,.hen *{animation:none!important;transition:none}}
 </style>
 </head>
 <body>
 <main>
 <section id="home">
-  <div style="display:flex;gap:16px;align-items:center"><div class="mini" id="homeface" style="width:84px;height:84px"></div><h1 style="margin:0;flex:1">ELPAC Speaking Practice</h1><a class="btn" href="#saved">My conversations</a></div>
+  <div style="display:flex;gap:16px;align-items:center"><div class="mini" id="homeface" style="width:84px;height:84px"></div><h1 style="margin:0;flex:1">Speaking Practice</h1><a class="btn" href="#saved">My conversations</a></div>
   <h2>Talk to someone</h2><div class="tiles" id="t1"></div>
   <h2>Talk about a graph</h2><div class="tiles" id="t2"></div>
+  <p class="soft" style="font-size:15px;margin-top:18px">Version 13</p>
 </section>
 
 <section id="pick" hidden>
@@ -168,7 +171,7 @@ speech:`RUBRIC: SPEAKING TO SOMEONE (0 to 2 points)
 1 = Does only part of the job, OR an important detail is wrong, OR the listener must work to understand, OR the student describes it ("I would ask her...") instead of saying it to the person.
 0 = Does not do the job, does not use English, says "I don't know," or cannot be understood.
 
-CHECKLIST (mark each one Yes, Partly, or Not yet)
+CHECKLIST (decide yes, partly, or not yet for each one)
 - Job: Did I ask, apologize, say no, or disagree, as the situation needed?
 - Details: Did I give the important information?
 - Person: Did my words fit this person? (more polite with a teacher or parent, more relaxed with a friend)
@@ -186,7 +189,7 @@ describe:`RUBRIC: DESCRIBING THE GRAPH (0 to 3 points)
 1 = Very little correct information, or only single words and phrases.
 0 = Not about the graph, not in English, "I don't know," or cannot be understood.
 
-CHECKLIST (mark each one Yes, Partly, or Not yet)
+CHECKLIST (decide yes, partly, or not yet for each one)
 - Topic: Did I say what the graph is about?
 - Big idea: Did I describe the main pattern? (goes up, goes down, changes, most, least)
 - Numbers: Did I use at least two correct numbers with their labels?
@@ -205,7 +208,7 @@ claim:`RUBRIC: JUDGING THE CLAIM (0 to 3 points)
 1 = Talks about the graph, but is wrong or not clear about whether the claim is supported.
 0 = Not about the graph or claim, not in English, "I don't know," or cannot be understood.
 
-CHECKLIST (mark each one Yes, Partly, or Not yet)
+CHECKLIST (decide yes, partly, or not yet for each one)
 - Position: Did I clearly say supported or not supported?
 - Correct: Does my position match the graph?
 - Proof: Did I use correct numbers for the things in the claim?
@@ -281,14 +284,14 @@ const PEOPLE=[
   need:[{re:/put|backpack|bag|phone|write|note|alarm|remind|set|remember|will|going to/i,ask:"What can you do tonight so you don't forget?",skill:"explained a plan"}]}]}
 ];
 
-const DINO_VOICES=["Joelle","Noelle","Jenny","Samantha","Aria","Zira","Google US English","Karen"];
+const GUIDE_VOICES=["Joelle","Noelle","Jenny","Samantha","Aria","Zira","Google US English","Karen"];
 const COACH={id:"coach",title:"Coach",look:{bg:"#fbe6c8",skin:"#c98f68",hair:"#7b7f8a",shirt:"#3b4a7a",style:"bun",glasses:true},voices:COACH_VOICES,pitch:.98,alt:.94};
 
-const DINO={id:"dino",title:"Dino",look:{bg:"#fff0c2",style:"dino"},voices:DINO_VOICES,pitch:1.14,alt:1.18};
-const [PARENT,TEACHER,FRIEND]=PEOPLE;
+const GUIDE={id:"pip",title:"Pip the chicken",look:{bg:"#ffdf8c",style:"hen"},voices:GUIDE_VOICES,pitch:1.14,alt:1.18};
+const [PARENT,TEACHER,FRIEND]=PEOPLE;PARENT.short="The Basketball Game";TEACHER.short="More Time";FRIEND.short="The Calculator";
 
 /* ===================== THE SIX ASSIGNMENTS =====================
-   setup = what the dinosaur says (instructions)    say = what the person says    with = who the student talks to
+   setup = what the chicken says (instructions)    say = what the person says    with = who the student talks to
    need = words to listen for, and the follow-up if they are missing
    short/more = if the answer has fewer words than "short", the coach says "more"    start = what Help says */
 const HOW="Tap the red button and talk. Tap it again when you are done. Then tap next.";
@@ -298,28 +301,28 @@ const DESCRIBE="What does the graph show? Include details from the graph in your
 const MORE="Tell me more. What other details can you see in the graph?";
 const ASSIGN=[
 {n:1,title:"Ask for something",rubrics:["speech"],each:true,
- intro:"Hi! I am Dino. I will tell you about three situations. Then you will meet a person. Tell the person exactly what you would say. "+HOW,
+ intro:"Hi! I am Pip. I will tell you about three situations. Then you will meet a person. Tell the person exactly what you would say. "+HOW,
  steps:[
- {setup:"Here is the first situation. You want to stay after school on Thursday for band practice. You need permission. What would you say to your parent?",with:PARENT,say:"Hi! What do you need?",strong:"permission to stay after school; Thursday or band practice",start:"Can I stay"},
- {setup:"Here is the next situation. You were absent yesterday. You want to know when the science project is due. What would you say to your classmate?",with:FRIEND,as:"CLASSMATE",say:"Hey! What's up?",strong:"a question about when the science project is due",start:"Do you know when"},
- {setup:"Here is the last situation. You do not understand question four on your math homework. What would you say to your teacher?",with:TEACHER,say:"Hello! How can I help you?",strong:"a polite request for help with question 4 or the math homework",start:"Could you help me"}]},
+ {setup:"Here is the first situation. You want to stay after school on Thursday for band practice. You need permission. What would you say to your parent?",with:PARENT,say:"Hi! What do you need?",name:"Band Practice",strong:"permission to stay after school; Thursday or band practice",start:"Can I stay"},
+ {setup:"Here is the next situation. You were absent yesterday. You want to know when the science project is due. What would you say to your classmate?",with:FRIEND,as:"CLASSMATE",say:"Hey! What's up?",name:"The Science Project",strong:"a question about when the science project is due",start:"Do you know when"},
+ {setup:"Here is the last situation. You do not understand question four on your math homework. What would you say to your teacher?",with:TEACHER,say:"Hello! How can I help you?",name:"Math Homework",strong:"a polite request for help with question 4 or the math homework",start:"Could you help me"}]},
 {n:2,title:"Respond to someone",rubrics:["speech"],each:true,
- intro:"Hi! I am Dino. I will tell you about three situations. Then a person will talk to you. Answer the person. Be clear and polite. "+HOW,
+ intro:"Hi! I am Pip. I will tell you about three situations. Then a person will talk to you. Answer the person. Be clear and polite. "+HOW,
  steps:[
- {setup:"Here is the first situation. You borrowed a calculator from your friend. You forgot to bring it back today. What would you say to your friend?",with:FRIEND,say:"Hey! Do you have my calculator?",strong:"an apology; says the calculator is not here; a plan to bring it",start:"I'm sorry"},
- {setup:"Here is the next situation. Your friend wants to play soccer, but you have to take care of your little brother. What would you say to your friend?",with:FRIEND,say:"Hi! Do you want to play soccer with us today?",strong:"a polite no; the reason is taking care of a little brother",start:"Thanks, but I can't"},
- {setup:"Here is the last situation. Your project partner wants to start the project the night before it is due. You think that is too late. What would you say to your partner?",with:FRIEND,as:"PARTNER",say:"Let's start our project the night before it is due. Okay?",strong:"polite disagreement; the reason is that it is too late; a better time",start:"I think we should"}]},
+ {setup:"Here is the first situation. You borrowed a calculator from your friend. You forgot to bring it back today. What would you say to your friend?",with:FRIEND,say:"Hey! Do you have my calculator?",name:"The Calculator",strong:"an apology; says the calculator is not here; a plan to bring it",start:"I'm sorry"},
+ {setup:"Here is the next situation. Your friend wants to play soccer, but you have to take care of your little brother. What would you say to your friend?",with:FRIEND,say:"Hi! Do you want to play soccer with us today?",name:"Soccer",strong:"a polite no; the reason is taking care of a little brother",start:"Thanks, but I can't"},
+ {setup:"Here is the last situation. Your project partner wants to start the project the night before it is due. You think that is too late. What would you say to your partner?",with:FRIEND,as:"PARTNER",say:"Let's start our project the night before it is due. Okay?",name:"The Project Date",strong:"polite disagreement; the reason is that it is too late; a better time",start:"I think we should"}]},
 {n:3,title:"Keep the conversation going",rubrics:["speech"],people:true},
 {n:4,title:"Describe a graph",graph:"A",rubrics:["describe"],
- intro:"Hi! I am Dino. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
+ intro:"Hi! I am Pip. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
  steps:[{say:DESCRIBE,short:14,more:MORE,start:"The graph shows"},
         {say:"What is the biggest change you see in the graph? Tell me the years and the numbers.",short:6,more:"Which years, and what are the numbers?",start:"The biggest change is from"}]},
 {n:5,title:"Is the claim supported?",graph:"B",rubrics:["claim"],each:true,
- intro:"Hi! I am Dino. Look at the graph. Read the title, the labels, and the numbers. The coach will tell you two claims. Say if the graph supports each claim. "+HOW,
- steps:[{say:"Here is the first claim. More students walk to school than ride in a car. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"},
-        {say:"Here is the next claim. The bus is the most common way to get to school. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"}]},
+ intro:"Hi! I am Pip. Look at the graph. Read the title, the labels, and the numbers. The coach will tell you two claims. Say if the graph supports each claim. "+HOW,
+ steps:[{name:"Walk or Car",say:"Here is the first claim. More students walk to school than ride in a car. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"},
+        {name:"The Bus",say:"Here is the next claim. The bus is the most common way to get to school. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"}]},
 {n:6,title:"Put it together",graph:"C",rubrics:["describe","claim"],
- intro:"Hi! I am Dino. This one is like the real test. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
+ intro:"Hi! I am Pip. This time, answer two questions and share your idea. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
  steps:[{say:DESCRIBE,short:14,more:MORE,start:"The graph shows"},
         {say:"Now listen to this claim. Students in grade twelve sleep more than students in grade nine. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"},
         {say:"Last question. Why do you think this happens?",short:5,more:"Tell me more about your idea.",start:"I think this happens because"}]}
@@ -328,7 +331,7 @@ const DESCRIBES=/\bi (would|will|'d) (say|ask|tell) (that|him|her|them|my|if|the
 
 /* ===================== DRAWING ===================== */
 function avatar(k){
- if(k.style==="dino")return dino(k);
+ if(k.style==="hen")return hen(k);
  const back={long:`<path d="M108 178C96 70 304 70 292 178C300 250 306 300 288 330H112C94 300 100 250 108 178Z"/>`,short:`<path d="M122 182C112 84 288 84 278 182Z"/>`,bun:`<g><circle cx="200" cy="74" r="34"/><path d="M116 190C104 78 296 78 284 190Z"/></g>`,curly:`<g><circle cx="118" cy="150" r="34"/><circle cx="282" cy="150" r="34"/><circle cx="110" cy="196" r="26"/><circle cx="290" cy="196" r="26"/></g>`}[k.style];
  const front={long:`<path d="M122 176C118 96 180 84 214 92C268 92 284 130 278 178C262 160 244 140 226 128C200 154 158 164 122 176Z"/>`,
   short:`<path d="M120 172C108 84 180 72 206 78C272 72 292 112 280 172C274 148 264 134 254 128C216 138 170 136 146 128C134 138 126 152 120 172Z"/>`,
@@ -347,28 +350,29 @@ function avatar(k){
 }
 
 
-let dinoCount=0;
-/* the top lip stays still and the jaw drops by h; teeth and tongue are clipped inside the mouth, and the lips are drawn last */
-const jaw=h=>`M144 246Q200 276 256 246Q246 ${262+h*1.5} 200 ${262+h*1.5}Q154 ${262+h*1.5} 144 246Z`;
-function dinoMouth(o){const h=5+Math.random()*25,d=jaw(h);o.closest("svg").querySelectorAll(".jaw").forEach(p=>p.setAttribute("d",d));o.querySelector(".tongue").setAttribute("cy",268+h*1.5)}
-function dino(k){
- const id="d"+(++dinoCount);
- return `<svg class="dino" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" style="background:${k.bg}" aria-hidden="true">
- <defs><clipPath id="${id}m"><path class="jaw" d="${jaw(12)}"/></clipPath><clipPath id="${id}e"><circle cx="156" cy="150" r="27.5"/><circle cx="244" cy="150" r="27.5"/></clipPath></defs>
- <path class="tail" d="M286 440C326 404 368 394 386 346C396 400 372 440 336 440Z" fill="#4f9d58"/>
- <g class="body"><path d="M92 446C92 360 128 312 200 312S308 360 308 446Z" fill="#5fb169"/><path d="M142 446C142 376 160 340 200 340S258 376 258 446Z" fill="#fdf0c8"/>
- <path d="M150 372H250M145 400H255" stroke="#ecd89c" stroke-width="5" stroke-linecap="round"/></g>
- <path class="arm l" d="M110 370Q84 380 90 408" fill="none" stroke="#4f9d58" stroke-width="20" stroke-linecap="round"/><path class="arm r" d="M290 370Q316 380 310 408" fill="none" stroke="#4f9d58" stroke-width="20" stroke-linecap="round"/>
- <g class="head"><g fill="#f08a3c"><path d="M176 84L200 40L224 84Z"/><path d="M130 104L132 56L174 86Z"/><path d="M270 104L268 56L226 86Z"/></g>
- <path d="M112 178C104 108 148 76 200 76S296 108 288 178C322 196 330 226 322 256C312 300 258 318 200 318S88 300 78 256C70 226 78 196 112 178Z" fill="#6cc077"/>
- <circle cx="156" cy="150" r="27" fill="#fff"/><circle cx="244" cy="150" r="27" fill="#fff"/>
- <g clip-path="url(#${id}e)"><g class="look"><circle cx="158" cy="152" r="14" fill="#1d2b22"/><circle cx="242" cy="152" r="14" fill="#1d2b22"/><circle cx="163" cy="146" r="5" fill="#fff"/><circle cx="247" cy="146" r="5" fill="#fff"/></g>
- <g class="lid"><rect x="124" y="60" width="152" height="60" fill="#58ad64"/><path d="M130 92Q156 112 182 92M218 92Q244 112 270 92" fill="none" stroke="#2f6338" stroke-width="6" stroke-linecap="round"/></g></g>
- <circle cx="184" cy="208" r="5" fill="#3f8249"/><circle cx="216" cy="208" r="5" fill="#3f8249"/><g fill="#f0a08a"><circle cx="112" cy="226" r="15"/><circle cx="288" cy="226" r="15"/></g>
- <path class="smile" d="M144 246Q200 286 256 246" fill="none" stroke="#2f6338" stroke-width="7" stroke-linecap="round"/>
- <g class="open" data-dino visibility="hidden"><g clip-path="url(#${id}m)"><rect x="130" y="236" width="140" height="80" fill="#7a2a2e"/><ellipse class="tongue" cx="200" cy="290" rx="34" ry="16" fill="#e98a8a"/>
- <path d="M158 244L168 275L181 252ZM183 252L191 279L199 256ZM201 256L209 279L217 252ZM219 252L232 275L242 244Z" fill="#fff"/></g>
- <path class="jaw" d="${jaw(12)}" fill="none" stroke="#2f6338" stroke-width="7" stroke-linejoin="round"/></g></g></svg>`;
+let henCount=0;
+/* the top beak stays still and the bottom beak drops by h; the mouth and tongue are clipped inside, behind the top beak */
+const jaw=h=>`M170 206Q174 ${224+h} 200 ${230+h}Q226 ${224+h} 230 206Z`,inside=h=>`M178 206Q182 ${215+h} 200 ${220+h}Q218 ${215+h} 222 206Z`;
+function henMouth(o){const h=2+Math.random()*28,v=o.closest("svg");o.querySelector(".jaw").setAttribute("d",jaw(h));v.querySelectorAll(".inside").forEach(p=>p.setAttribute("d",inside(h)));
+ o.querySelector(".tongue").setAttribute("cy",218+h);o.querySelector(".wattle").setAttribute("transform",`translate(0 ${h})`)}
+function hen(k){
+ const id="h"+(++henCount),wattle='<path d="M200 226C184 230 180 258 193 262Q200 263 200 256Q200 263 207 262C220 258 216 230 200 226Z" fill="#e5484d"/>';
+ return `<svg class="hen" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" style="background:${k.bg}" aria-hidden="true">
+ <defs><clipPath id="${id}m"><path class="inside" d="${inside(10)}"/></clipPath><clipPath id="${id}e"><ellipse cx="150" cy="166" rx="26.5" ry="30.5"/><ellipse cx="250" cy="166" rx="26.5" ry="30.5"/></clipPath></defs>
+ <g class="tail" fill="#f3dfc3"><path d="M300 400C330 372 338 330 330 300C356 318 366 350 358 378C372 368 384 366 392 368C388 404 352 432 300 430Z"/></g>
+ <g class="body"><path d="M56 450C48 346 116 286 200 286S352 346 344 450Z" fill="#fffaf0"/><path d="M126 450C124 384 158 350 200 350S276 384 274 450Z" fill="#fff"/>
+ <path d="M170 384Q180 396 190 384M210 384Q220 396 230 384M190 412Q200 424 210 412M150 412Q160 424 170 412M230 412Q240 424 250 412" fill="none" stroke="#f0dcc0" stroke-width="5" stroke-linecap="round"/></g>
+ <path class="arm l" d="M100 336C62 342 40 382 46 424Q58 420 64 410Q70 424 82 424Q88 416 90 406C108 390 112 360 100 336Z" fill="#f6e4ca"/><path class="arm r" d="M300 336C338 342 360 382 354 424Q342 420 336 410Q330 424 318 424Q312 416 310 406C292 390 288 360 300 336Z" fill="#f6e4ca"/>
+ <g class="head"><path class="comb" d="M150 92C132 62 158 38 176 58C176 22 224 22 224 58C242 38 268 62 250 92Z" fill="#e5484d"/>
+ <path d="M200 76C284 76 316 134 312 196C308 264 262 314 200 314S92 264 88 196C84 134 116 76 200 76Z" fill="#fffaf0"/>
+ <path d="M186 82Q190 100 184 110M200 80V108M214 82Q210 100 216 110" fill="none" stroke="#f0dcc0" stroke-width="5" stroke-linecap="round"/>
+ <ellipse cx="150" cy="166" rx="24" ry="28" fill="#2b2233"/><ellipse cx="250" cy="166" rx="24" ry="28" fill="#2b2233"/>
+ <g clip-path="url(#${id}e)"><g class="look"><circle cx="158" cy="154" r="9.5" fill="#fff"/><circle cx="258" cy="154" r="9.5" fill="#fff"/><circle cx="143" cy="177" r="5" fill="#fff"/><circle cx="243" cy="177" r="5" fill="#fff"/></g>
+ <g class="lid"><rect x="118" y="74" width="164" height="62" fill="#fffaf0"/><path d="M128 106Q150 126 172 106M228 106Q250 126 272 106" fill="none" stroke="#2b2233" stroke-width="6" stroke-linecap="round"/></g></g>
+ <ellipse cx="118" cy="214" rx="20" ry="14" fill="#ffb3b0"/><ellipse cx="282" cy="214" rx="20" ry="14" fill="#ffb3b0"/>
+ <g class="smile">${wattle}<path d="${jaw(0)}" fill="#ef8f1c"/></g>
+ <g class="open" data-hen visibility="hidden"><g class="wattle">${wattle}</g><path class="jaw" d="${jaw(10)}" fill="#ef8f1c"/><path class="inside" d="${inside(10)}" fill="#7a2a2e"/><g clip-path="url(#${id}m)"><ellipse class="tongue" cx="200" cy="228" rx="15" ry="9" fill="#f08a8a"/></g></g>
+ <path d="M162 206Q172 180 200 178Q228 180 238 206Q218 212 200 226Q182 212 162 206Z" fill="#ffb02e"/><circle cx="191" cy="194" r="2.6" fill="#d07a10"/><circle cx="209" cy="194" r="2.6" fill="#d07a10"/></g></svg>`;
 }
 function chart(g,mini){
  const W=640,H=mini?300:470,L=mini?16:74,R=16,T=mini?16:56,B=mini?20:78,h=H-T-B,w=(W-L-R)/g.x.length,Y=v=>T+h-v/g.top*h,X=i=>L+w*(i+.5);
@@ -386,8 +390,8 @@ const close=k=>avatar(k).replace('viewBox="0 0 400 440"','viewBox="0 34 400 316"
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, synth=window.speechSynthesis;
 const WORDS=SHOW_WORDS||/[?&]words\b/.test(location.search);
-let host=$("face"),A,P,S=DINO,steps,t,answer,asked,talk=[],hints=0,repeats=0,last=[],busy=false,rec=null,pending="",run=0;
-$("homeface").innerHTML=close(DINO.look);
+let host=$("face"),A,P,S=GUIDE,steps,t,answer,asked,talk=[],hints=0,repeats=0,last=[],busy=false,rec=null,pending="",run=0;
+$("homeface").innerHTML=close(GUIDE.look);
 $("t1").innerHTML=[PARENT.look,FRIEND.look,TEACHER.look].map((k,i)=>`<a href="#${i+1}"><div class="pic" style="background:${k.bg}">${close(k)}</div><strong>${i+1}. ${ASSIGN[i].title}</strong></a>`).join("");
 $("t2").innerHTML=["A","B","C"].map((k,i)=>`<a href="#${i+4}"><div class="pic g">${chart(GRAPHS[k],true)}</div><strong>${i+4}. ${ASSIGN[i+3].title}</strong></a>`).join("");
 $("faces").innerHTML=PEOPLE.map((p,i)=>`<button data-i="${i}"><div class="pic" style="height:230px;background:${p.look.bg}">${close(p.look)}</div><strong>${p.title}</strong></button>`).join("");
@@ -397,23 +401,23 @@ function face(c){S=c;host=$("face");host.innerHTML=avatar(c.look);$("stage").sty
 
 /* ===================== PAGES: #1 to #6 ===================== */
 const NOT_HEARD="I did not hear you. Tap the red button and try again.",NO_MIC="The microphone is not working. Please ask your teacher for help.",DONE="You finished! I saved your whole conversation. Tap copy my conversation. Then open your A I tool, and paste it one time to get your score and feedback.";
-const HERE="I am right here! Say it to me.",helpLine=x=>"You can start like this. "+x.replace("…","")+"...",introFor=(a,p)=>a.people?`Hi! I am Dino. Listen to your goal. ${p.goal} ${HOW} Here we go.`:a.intro;
+const HERE="I am right here! Say it to me.",helpLine=x=>"You can start like this. "+x.replace("…","")+"...",introFor=(a,p)=>a.people?`Hi! I am Pip. Listen to your goal. ${p.goal} ${HOW} Here we go.`:a.intro;
 /* every spoken line, with its file name; the same words by the same person share one file */
 const FILES=new Map(),LINES=[];
 function addLine(c,file,x){const k=c.id+"|"+x;if(x&&!FILES.has(k)){FILES.set(k,file);LINES.push({c,file,x})}}
 ASSIGN.forEach(a=>(a.people?PEOPLE:[null]).forEach(p=>{
- const id=p?"a3-"+p.id:"a"+a.n;addLine(DINO,id+"-intro",introFor(a,p));
- (p?p.turns:a.steps).forEach((q,i)=>{const n=`${id}-q${i+1}`,c=p||q.with||COACH;addLine(DINO,n+"-setup",q.setup);addLine(c,n,q.say);(q.need||[]).forEach((d,j)=>addLine(c,`${n}-ask${j+1}`,d.ask));addLine(c,n+"-more",q.more);addLine(DINO,n+"-help",helpLine(q.start))});
+ const id=p?"a3-"+p.id:"a"+a.n;addLine(GUIDE,id+"-intro",introFor(a,p));
+ (p?p.turns:a.steps).forEach((q,i)=>{const n=`${id}-q${i+1}`,c=p||q.with||COACH;addLine(GUIDE,n+"-setup",q.setup);addLine(c,n,q.say);(q.need||[]).forEach((d,j)=>addLine(c,`${n}-ask${j+1}`,d.ask));addLine(c,n+"-more",q.more);addLine(GUIDE,n+"-help",helpLine(q.start))});
  if(p)addLine(p,id+"-bye",p.bye)}));
-PEOPLE.forEach(p=>addLine(p,p.id+"-here",HERE));addLine(DINO,"not-heard",NOT_HEARD);addLine(DINO,"no-mic",NO_MIC);addLine(DINO,"finished",DONE);
+PEOPLE.forEach(p=>addLine(p,p.id+"-here",HERE));addLine(GUIDE,"not-heard",NOT_HEARD);addLine(GUIDE,"no-mic",NO_MIC);addLine(GUIDE,"finished",DONE);
 function recordList(){
  $("lines").innerHTML="";LINES.forEach(l=>{const d=document.createElement("div"),a=document.createElement("div"),q=document.createElement("p"),b=document.createElement("button");d.className="who";
   a.innerHTML=`<strong>${l.c.title}</strong><br><code>${l.file}.mp3</code>`;q.textContent=l.x;b.textContent="Copy words";b.onclick=()=>navigator.clipboard.writeText(l.x).then(()=>b.textContent="Copied");d.append(a,q,b);$("lines").append(d)});show("record");
 }
 /* ===================== SAVED CONVERSATIONS (on this device only) ===================== */
 let mem={};
-function load(){try{return JSON.parse(localStorage.getItem("elpacTalks")||"{}")}catch(e){return mem}}
-function store(o){mem=o;try{localStorage.setItem("elpacTalks",JSON.stringify(o))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem("speakingTalks")||"{}")}catch(e){return mem}}
+function store(o){mem=o;try{localStorage.setItem("speakingTalks",JSON.stringify(o))}catch(e){}}
 function save(done){
  const o=load(),k=A.n,x={n:A.n,p:A.people?P.id:"",talk,hints,repeats,done,when:Date.now()};o[k]=o[k]||{};
  if(done){o[k].done=x;delete o[k].draft}else o[k].draft=x;store(o)}
@@ -431,12 +435,12 @@ function route(){
  if(/[?&]record\b/.test(location.search))return recordList();
  hush();stopListening();if(location.hash==="#saved"){document.title="My conversations";return savedList()}
  const n=+location.hash.slice(1);A=ASSIGN[n-1];
- if(!A){document.title="ELPAC Speaking Practice";return show("home")}
+ if(!A){document.title="Speaking Practice";return show("home")}
  document.title=`${n}. ${A.title}`;if(A.people)return show("pick");open_()
 }
 function open_(){
  $("name").textContent=`${A.n}. ${A.title}`;$("grid").className="call"+(A.graph?" g":"");$("graph").innerHTML=A.graph?chart(GRAPHS[A.graph]):"";
- face(DINO);mode("wait");$("cap").hidden=true;$("start").hidden=false;$("controls").hidden=true;show("call");
+ face(GUIDE);mode("wait");$("cap").hidden=true;$("start").hidden=false;$("controls").hidden=true;show("call");
 }
 window.onhashchange=route;
 $("faces").onclick=e=>{const b=e.target.closest("button");if(b){P=PEOPLE[b.dataset.i];open_();begin()}};
@@ -444,7 +448,7 @@ $("start").onclick=()=>begin();
 async function begin(){
  talk=[];hints=repeats=0;t=0;steps=A.people?P.turns:A.steps;$("start").hidden=true;$("controls").hidden=false;resetInput();
  if(RECORDED&&synth)synth.speak(new SpeechSynthesisUtterance(""));
- await play([[DINO,introFor(A,P)]]);ask();
+ await play([[GUIDE,introFor(A,P)]]);ask();
 }
 
 /* ===================== VOICE OUT ===================== */
@@ -452,7 +456,7 @@ let mouthTimer;
 function mouth(on){
  clearInterval(mouthTimer);const f=host,o=f.querySelector(".open"),s=f.querySelector(".smile");if(!o)return;
  o.setAttribute("visibility",on?"visible":"hidden");s.setAttribute("visibility",on?"hidden":"visible");
- if(on)mouthTimer=setInterval(()=>{if(o.dataset.dino!==undefined)return dinoMouth(o);const h=2+Math.random()*13,w=16+Math.random()*9;const m=o.querySelector(".mo"),g=o.querySelector(".to");
+ if(on)mouthTimer=setInterval(()=>{if(o.dataset.hen!==undefined)return henMouth(o);const h=2+Math.random()*13,w=16+Math.random()*9;const m=o.querySelector(".mo"),g=o.querySelector(".to");
   m.setAttribute("ry",h);m.setAttribute("rx",w);g.setAttribute("ry",h*.35);g.setAttribute("cy",264+h*.55)},105);
 }
 
@@ -511,13 +515,13 @@ $("redo").onclick=()=>{resetInput();$("mic").click()};
 function resetInput(){pending="";$("heard").hidden=true;$("confirm").hidden=true;$("alert").hidden=true;$("mic").hidden=false}
 
 /* ===================== CONVERSATION ===================== */
-/* play a list of [who, words]; Dino gives instructions, people have the conversation */
+/* play a list of [who, words]; Pip gives instructions, people have the conversation */
 async function play(seq){for(const [c,x] of seq){face(c);await speak(x)}}
 const other=()=>A.people?P:steps[t].with||COACH;
-const label=c=>c===DINO?"INSTRUCTIONS":c!==COACH&&!A.people&&steps[t].as||c.title.replace(/^A /,"").toUpperCase();
+const label=c=>c===GUIDE?"INSTRUCTIONS":c!==COACH&&!A.people&&steps[t].as||c.title.replace(/^A /,"").toUpperCase();
 function line(...seq){resetInput();last=seq;seq.forEach(([c,x])=>talk.push({who:label(c),x}));return play(seq)}
-async function aside(x){const c=other();await play([[DINO,x]]);face(c);mode("ready")}
-function ask(){answer=[];asked=false;const q=steps[t],c=other();return q.setup?line([DINO,q.setup],[c,q.say]):line([c,q.say])}
+async function aside(x){const c=other();await play([[GUIDE,x]]);face(c);mode("ready")}
+function ask(){answer=[];asked=false;const q=steps[t],c=other();return q.setup?line([GUIDE,q.setup],[c,q.say]):line([c,q.say])}
 function take(x){
  if(!x||busy)return;stopListening();answer.push(x);talk.push({who:"STUDENT",x});save(false);
  const T=steps[t],all=answer.join(" ").replace(/[\u2018\u2019]/g,"'"),miss=(T.need||[]).find(n=>!n.re.test(all));
@@ -534,23 +538,22 @@ $("swap").onclick=()=>{const all=english();if(!all.length)return;const now=voice
 /* ===================== WHAT GETS COPIED ===================== */
 const BAR="────────────────";
 const CHECKS={speech:["Job","Details","Person","Clear"],describe:["Topic","Big idea","Numbers","Compare","Clear"],claim:["Position","Correct","Proof","Reason","Clear"]};
-/* the feedback boxes the AI fills in */
+/* the feedback boxes the AI fills in: one for each situation, claim, or question */
 function boxes(){
- const box=(name,k,extra=[])=>{const max=k==="speech"?2:3;return `${BAR}\n\n⭐ **${name}: [score] out of ${max}** [squares]\n\n${CHECKS[k].concat(extra).map(c=>`- [mark] ${c}: [proof]`).join("\n")}\n\n- 💪 **You did well:** [my words, and why they work]\n- ⬆️ **Next step:** [one change]\n- 💬 **You said:** "[my sentence]"\n- ✨ **Stronger:** "[a clearer sentence with my idea]"`};
- if(A.people)return box("MY CONVERSATION","speech",["Answered the questions","Kept talking"]);
- if(A.n===4)return box("MY DESCRIPTION","describe");
- if(A.n===6)return box("QUESTION 1, THE GRAPH","describe")+"\n\n"+box("QUESTION 2, THE CLAIM","claim")+`\n\n${BAR}\n\n💡 **MY IDEA (question 3, no score)**\n\n- [one kind sentence about my idea]`;
- const w=A.graph?"CLAIM":"SITUATION",k=A.rubrics[0];
- return `Make one box like this for EACH ${w.toLowerCase()} (${steps_(A).map((_,i)=>w+" "+(i+1)).join(", ")}):\n\n`+box(w+" 1",k);
+ const box=(name,k,extra=[])=>{const max=k==="speech"?2:3;return `${BAR}\n\n**${name}**\n\n**Overall Score [score]/${max}:** [stars]\n\n**Strengths**\n- ✅ [checklist word]: [proof]\n\n**Not Yet**\n- ❌ [checklist word]: [what is missing]\n- 🔄 [checklist word]: [what I started]\n- ✏️ Grammar: [my words] → [the correct way]\n\n**Try This**\n- ⬆️ [the ONE change that helps my score the most]\n- ✨ Stronger: "[my sentence, clearer, with my idea]"\n- 🗣️ Useful words: [two words or phrases]\n\n(Checklist words for this box: ${CHECKS[k].concat(extra).join(", ")})`};
+ if(A.people)return box("MY CONVERSATION: "+P.short,"speech",["Answered the questions","Kept talking"]);
+ if(A.n===4)return box("MY DESCRIPTION: Robotics Club","describe");
+ if(A.n===6)return box("QUESTION #1: The Sleep Graph","describe")+"\n\n"+box("QUESTION #2: Grade 12 or Grade 9","claim")+`\n\n${BAR}\n\n**QUESTION #3: My Idea** (no score)\n\n- 💡 [one kind sentence about my idea]`;
+ const w=A.graph?"CLAIM":"SITUATION",names=A.steps.map((q,i)=>`${w} #${i+1}: ${q.name}`);
+ return `Make one box for EACH of these: ${names.join("; ")}. This is the layout:\n\n`+box(names[0],A.rubrics[0]);
 }
-const steps_=a=>a.steps||[];
 function copyText(){
  const g=A.graph&&GRAPHS[A.graph],strong=(A.steps||[]).filter(q=>q.strong);
  const score=A.people?"Give ONE score, from 0 to 2, for how well the student reached the goal in the whole conversation. \"Answered the questions\" and \"Kept talking\" are extra checklist items. They do not change the score."
   :A.n===4?"Give ONE score, from 0 to 3, for the description. Use the student's answers to both questions together."
   :A.n===6?"Question 1 (describe the graph): 0 to 3. Question 2 (the claim): 0 to 3. Question 3 has no score."
   :`Give a separate score for each ${A.graph?"claim, from 0 to 3":"situation, from 0 to 2"}.`;
- return `You are a friendly English speaking coach. Score this ELPAC speaking practice and give feedback to me, the student. I am a high school English learner in grade 9 or 10.
+ return `You are a friendly English speaking coach. Score this speaking practice and give feedback to me, the student. I am a high school English learner in grade 9 or 10.
 
 ASSIGNMENT: ${A.title}
 ${A.people?`GOAL: ${P.goal}\n`:""}${strong.length?`WHAT A STRONG ANSWER CAN INCLUDE (use this for feedback; not everything is needed for full points)\n${strong.map((q,i)=>`Situation ${i+1}: ${q.strong}`).join("\n")}\n`:""}${g?`GRAPH: "${g.title}" (${g.type} graph; ${g.yl.toLowerCase()})\n${g.x.map((x,i)=>`${x} = ${g.y[i]}`).join(", ")}\n`:""}
@@ -566,32 +569,22 @@ ${g?"- Check every number the student says against the graph numbers above. Work
 
 HOW TO GIVE FEEDBACK
 Write in simple English with a kind voice. Do NOT write paragraphs. Use the boxes below, in this order.
-- Copy the layout exactly: the same lines, emojis, and labels. Replace the words in [brackets].
+- Copy the layout exactly: the same lines, headings, and emojis. Replace the words in [brackets].
 - Put each item on its own line. Leave a blank line before and after every ${BAR} line.
 - Keep each item under 15 words. Do not use tables or code blocks. Do not add anything before, between, or after the boxes.
-- Checklist marks: ✅ = yes, 🟡 = partly, ❌ = not yet. After the mark, add a few words of proof.
-- Score squares: one 🟩 for each point I got, and one ⬜ for each point I missed.
-- "Next step" is the ONE change that helps my score the most. If I got full points, say how to make it even stronger.${g?"\n- If I read the graph wrong, tell me where to look again. Do not tell me the answer or the correct number. Put a blank (___) in the \"Stronger\" sentence.":""}
+- Stars: one ★ for each point I got, and one ☆ for each point I missed. For example, 2/3 is ★★☆.
+- Put every checklist word in one place only. Under Strengths, use ✅ when the answer is yes. Under Not Yet, use 🔄 when I did part of it and ❌ when I did not do it.
+- After each checklist word, add a few words of proof. Use my own words when you can.
+- Grammar: show the ONE most useful mistake to fix in that answer. It does not lower the score if my meaning is clear. If I made no mistakes, leave that line out.
+- If there is nothing for Not Yet, write "- 🎉 Nothing! Great work." and use Try This to make a full-score answer even stronger.
+- Do not write the "Checklist words for this box" line in your answer.
+- Do not name any test, and do not add notes about what kind of score this is.${g?"\n- If I read the graph wrong, tell me where to look again. Do not tell me the answer or the correct number. Put a blank (___) in the \"Stronger\" sentence.":""}
 
 ${boxes()}
 
 ${BAR}
 
-📘 **PRACTICE THIS**
-
-- ✏️ **Grammar:** [one of my mistakes] → [the correct way]
-- 🗣️ **Useful words:** [two words or phrases for this task]
-- 🎯 **My goal:** [one goal for next time]
-
-${BAR}
-
-🎤 **YOUR TURN**
-
-[Ask me to say my weakest answer again.] This is a practice score, not a real ELPAC score.
-
-${BAR}
-
-THEN WAIT FOR ME. After I answer, make one new box with the same layout: my new score, what got better, and one thing to keep working on. Then stop.
+If I try an answer again, make one new box with the same layout and tell me what got better.
 If I ask, explain the feedback in my home language, but keep the practice sentences in English.
 
 CONVERSATION
@@ -604,7 +597,7 @@ function finish(){save(true);ending(true,false)}
 function ending(done,old){
  whole=done;show("end");$("endTitle").textContent=!done?"This one is not finished. You can still copy it.":old?"Your saved conversation":"You finished! Get your score.";$("copied").textContent="";$("plain").hidden=true;$("copy").textContent="Copy my conversation";
  $("talk").innerHTML="";talk.forEach(l=>{const p=document.createElement("p");if(l.who==="STUDENT")p.className="me";p.textContent=l.x;$("talk").append(p)});
- S=DINO;host=$("endface");host.innerHTML=close(DINO.look);if(!old)speak(DONE);
+ S=GUIDE;host=$("endface");host.innerHTML=close(GUIDE.look);if(!old)speak(DONE);
 }
 $("copy").onclick=async()=>{
  const x=copyText(),box=$("plain");let ok=false;box.value=x;
