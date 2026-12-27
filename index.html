@@ -50,9 +50,7 @@ p{margin:0}
 .report{background:var(--paper);border-radius:22px;padding:24px;display:grid;gap:18px}
 .mini{flex:none;width:120px;height:120px;border-radius:50%;overflow:hidden;background:#ffdf8c}
 .mini svg{width:100%;height:100%;display:block}
-.steps{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.steps li{display:flex;gap:16px;align-items:center;font-size:20px}
-.steps li>b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--stage);display:grid;place-items:center}
+.panel{transition:opacity .4s}
 #copy{font-size:22px;padding:14px 28px;min-height:62px}
 #copied:not(:empty){margin-top:6px;color:var(--ok);font-weight:600;font-size:18px}
 #plain{font:inherit;font-size:16px;width:100%;height:220px;border-radius:14px;border:2px solid var(--line);padding:12px}
@@ -63,6 +61,10 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 .who{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:230px 1fr auto;gap:14px;align-items:center}
 .who code{font-size:15px;word-break:break-all}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.btn.alt{background:#ffdf8c;color:var(--ink);border:0}
+.demo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:10px}
+.demo div{border:2px solid var(--line);border-radius:14px;min-height:64px;display:grid;place-items:center;text-align:center;font-weight:700;padding:8px 12px;font-size:19px}
+.demo .red{grid-column:1/-1;background:var(--go);border-color:var(--go);color:#fff;font-size:22px}.demo .dark{background:var(--ink);border-color:var(--ink);color:#fff}.demo .wide{grid-column:1/-1}
 .item{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding:14px 0}
 .item div{flex:1}.item strong{font-size:20px}
 .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
@@ -100,10 +102,11 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 <body>
 <main>
 <section id="home">
-  <div style="display:flex;gap:16px;align-items:center"><div class="mini" id="homeface" style="width:84px;height:84px"></div><h1 style="margin:0;flex:1">Speaking Practice</h1><a class="btn" href="#saved">My conversations</a></div>
+  <div style="display:flex;gap:16px;align-items:center"><div class="mini" id="homeface" style="width:84px;height:84px"></div><h1 style="margin:0;flex:1">Speaking Practice</h1><button class="btn alt" id="how">How to use this</button><a class="btn" href="#saved">My conversations</a></div>
   <h2>Talk to someone</h2><div class="tiles" id="t1"></div>
   <h2>Talk about a graph</h2><div class="tiles" id="t2"></div>
-  <p class="soft" style="font-size:15px;margin-top:18px">Version 13</p>
+  <h2>Talk about pictures and ideas</h2><div class="tiles" id="t3"></div>
+  <p class="soft" style="font-size:15px;margin-top:18px">Version 17 <span id="who"></span></p>
 </section>
 
 <section id="pick" hidden>
@@ -121,7 +124,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
       <div id="controls" class="side" hidden>
         <div class="you" id="heard" hidden><div class="bars" id="bars" aria-hidden="true"></div><span id="heardNote" role="status"></span></div>
         <button class="big" id="mic">Tap to talk</button>
-        <div class="row" id="confirm" hidden><button class="primary" id="send">Next</button><button id="redo">Say it again</button></div>
+        <div class="row" id="confirm" hidden><button class="primary" id="send">Next</button><button id="add">Add more</button><button id="redo">Say it again</button></div>
         <p class="alert" id="alert" hidden>The microphone is blocked. Ask your teacher for help.</p>
         <div class="row"><button id="again">Repeat</button><button id="hint">Help</button><button id="swap">Voice</button></div>
       </div>
@@ -140,16 +143,13 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 </section>
 
 <section id="end" hidden>
+  <div class="bar"><a href="#">All assignments</a></div>
   <div class="report">
-    <div style="display:flex;gap:18px;align-items:center"><div class="mini" id="endface"></div><h1 style="margin:0" id="endTitle"></h1></div>
-    <ol class="steps">
-      <li><b>1</b><div><button class="primary" id="copy">Copy my conversation</button><p id="copied" role="status"></p></div></li>
-      <li><b>2</b><p>Open the AI tool your teacher chose.</p></li>
-      <li><b>3</b><p>Paste and send. Do not add your name.</p></li>
-    </ol>
+    <div style="display:flex;gap:18px;align-items:center"><div class="mini" id="endface"></div><div><h1 style="margin:0">Paste to AI for scoring</h1><p class="soft" id="endNote"></p></div></div>
+    <div><button class="primary" id="copy">Copy my conversation</button><p id="copied" role="status"></p></div>
     <textarea id="plain" aria-label="Your conversation to copy" readonly hidden></textarea>
     <details><summary>See my conversation</summary><div id="talk"></div></details>
-    <div class="row"><button id="retry">Do it again</button><button id="savedBtn">My conversations</button><button id="homeBtn">All assignments</button></div>
+    <div class="row"><button id="savedBtn" style="flex:none">My conversations</button></div>
   </div>
 </section>
 </main>
@@ -163,6 +163,10 @@ const SHOW_WORDS=false;
    Open your site with ?record at the end to see every line and the file name it needs.
    A missing file is fine: that line uses the device voice.   */
 const RECORDED=false;
+/* SAY_LIKE: if a voice says a word wrong, spell it the way it should sound, such as  "borrowed":"bah-rowed"
+   Only the sound changes. The copied text keeps the real spelling.   */
+const SAY_LIKE={};
+const sayLike=x=>Object.entries(SAY_LIKE).reduce((t,[w,y])=>t.replace(new RegExp("\\b"+w+"\\b","gi"),y),x);
 
 /* ===================== RUBRICS (these go into the copied text) ===================== */
 const RUBRICS={
@@ -178,11 +182,11 @@ CHECKLIST (decide yes, partly, or not yet for each one)
 - Clear: Is my meaning easy to understand?
 
 CLOSE CALLS
-- 2 or 1? If the job is done and the meaning is clear, give 2, even if the answer is short or has small grammar mistakes. Extra details make an answer stronger, but missing extra details alone does not lower the score.
-- 1 or 0? If the listener could guess what the student wants, give 1.
+- 2 or 1? If the job is done and the listener knows exactly what the student means, give 2, even if the answer is short or has small grammar mistakes. Give 1 if the listener must ask "What do you mean?" because the main thing is missing, or because a key word is wrong and changes the meaning.
+- 1 or 0? If the student tries to do the job, give 1. If the student only gives information, or does a different job (such as making a suggestion instead of asking), give 0.
 
 EXAMPLES (a different situation: ask a classmate to lend you a pencil)
-2 = "Can I borrow a pencil please?"   1 = "I would ask him for pencil" or "Pencil, you have, for me?"   0 = "I like pencils."`,
+2 = "Can I borrow a pencil please?"   1 = "I would ask him for pencil" or "Can I use it?" (use what?)   0 = "I need to write."`,
 describe:`RUBRIC: DESCRIBING THE GRAPH (0 to 3 points)
 3 = Mostly clear, complete, and accurate. Tells what the graph is about and gives accurate details. Small mistakes are fine.
 2 = Partly complete or partly accurate. The main idea is there, but details are few, missing, or partly wrong.
@@ -192,35 +196,102 @@ describe:`RUBRIC: DESCRIBING THE GRAPH (0 to 3 points)
 CHECKLIST (decide yes, partly, or not yet for each one)
 - Topic: Did I say what the graph is about?
 - Big idea: Did I describe the main pattern? (goes up, goes down, changes, most, least)
-- Numbers: Did I use at least two correct numbers with their labels?
+- Details: Did I give accurate details, such as numbers, years, grades, or the highest and lowest?
 - Compare: Did I compare two parts of the graph?
 - Clear: Are my ideas connected and easy to understand?
 
 CLOSE CALLS
-- 3 or 2? For a 3, look for the topic or main pattern AND at least two correct numbers or one correct comparison with numbers. If a wrong number changes the meaning, give 2.
-- 2 or 1? If the student gives a correct main idea in a sentence, give at least 2. If there are only separate words or numbers, give 1.
+- 3 or 2? For a 3, the description must be mostly complete and have accurate, specific details. Numbers are a strong way to do this, but they are not required: naming parts of the graph and comparing them correctly can also earn a 3. If the student gives only a general idea, or a mistake changes the meaning, give 2.
+- 2 or 1? For a 2, the student must say something correct about what THIS graph shows. If the student never names anything in the graph ("It goes up and down"), or gives only separate words, give 1.
 
 EXAMPLES (a different graph: books read each month)
-3 = "The graph shows books read each month. It start at 10 in May and go up to 30 in July, so July is the most."   2 = "The books go up and then down."   1 = "Books. May. 30."   0 = "I like reading."`,
+3 = "The graph shows books read each month. It start at 10 in May and go up to 30 in July, so July is the most."   2 = "They read more books at the end."   1 = "It goes up."   0 = "I like reading."`,
 claim:`RUBRIC: JUDGING THE CLAIM (0 to 3 points)
 3 = Correctly says if the claim is supported AND proves it with accurate details from the graph. Small mistakes are fine.
-2 = Correctly says if the claim is supported, but the proof is missing, partly wrong, or not clear.
-1 = Talks about the graph, but is wrong or not clear about whether the claim is supported.
+2 = Correctly says if the claim is supported and uses some information from the graph, but the proof is limited, partly wrong, or not clear.
+1 = Talks about the graph or claim, but is wrong or not clear about whether the claim is supported, or gives no information from the graph.
 0 = Not about the graph or claim, not in English, "I don't know," or cannot be understood.
 
 CHECKLIST (decide yes, partly, or not yet for each one)
 - Position: Did I clearly say supported or not supported?
 - Correct: Does my position match the graph?
-- Proof: Did I use correct numbers for the things in the claim?
-- Reason: Did I explain how the numbers prove it? (because, more than, less than, the most)
+- Proof: Did I use accurate details from the graph, such as numbers, for the things in the claim?
+- Reason: Did I explain how the details prove it? (because, more than, less than, the most)
 - Clear: Is my meaning easy to understand?
 
 CLOSE CALLS
-- 3 or 2? For a 3, the numbers or comparison must really prove the answer. "Because the graph shows it" is a 2.
-- 2 or 1? If the position is correct, give at least 2. If the student changes the answer, score the last clear position.
+- 3 or 2? For a 3, the details must be accurate and really prove the answer. If the details are few, partly wrong, or not clear, give 2.
+- 2 or 1? For a 2, the student needs a correct position AND some information from the graph. A correct position with no information from the graph ("because the graph shows it") is a 1. A wrong position is a 1.
+- The student does not have to say the word "supported." If the meaning is clear ("Yes, they do read more"), count it as a position.
+- If the student changes the answer, score the last clear position.
 
 EXAMPLES (a different claim: "More books were read in May than in July." May = 10, July = 30)
-3 = "Not supported, because May is 10 and July is 30, so July have more."   2 = "It is not supported because the graph show it."   1 = "It is supported, May is 10."   0 = "I read books in May."`};
+3 = "Not supported, because May is 10 and July is 30, so July have more."   2 = "Not supported, because July is a lot."   1 = "It is not supported because the graph show it." or "It is supported, May is 10."   0 = "I read books in May."`,
+scene:`RUBRIC: TALKING ABOUT A PICTURE
+Questions 1 and 2 (0 or 1 point)
+1 = Correct answer that tells the action. A short phrase is fine. Small mistakes are fine.
+0 = Wrong, only names a thing or person with no action, not in English, "I don't know," or cannot be understood.
+Questions 3 and 4 (0 to 2 points)
+2 = Answers the whole question with correct information from the picture. Small mistakes do not change the meaning.
+1 = Answers only part of the question, OR mistakes make the meaning hard to understand.
+0 = Not about the question, not in English, "I don't know," or cannot be understood.
+
+CHECKLIST (decide yes, partly, or not yet for each one)
+- Answer: Did I answer the question that was asked?
+- Picture: Is my answer correct for this picture?
+- Complete: Did I answer every part of the question?
+- Clear: Is my meaning easy to understand?
+
+CLOSE CALLS
+- Question 3 has two parts: the place, and how I know. The place alone is a 1.
+- Question 4 asks about two groups. Talking about only one group is a 1.
+- Count any correct action or clue, even if it is not in the picture notes, as long as it fits the picture.
+
+EXAMPLES (a different picture: a boy kicking a ball in a park)
+Questions 1 and 2: 1 = "He kicking ball."   0 = "Ball."
+Questions 3 and 4: 2 = "It's a park because I see trees and a playground."   1 = "Park."   0 = "I like parks."`,
+opinion:`RUBRIC: GIVING AN OPINION (0 to 3 points)
+3 = Gives an opinion and supports it with at least one relevant reason that is explained or has more detail. Uses effective language. Easy to understand. Small mistakes are fine.
+2 = Gives an opinion with at least one simple, relevant reason, OR mostly repeats words from the question. The listener may need to work a little.
+1 = Gives an opinion, but there is no reason, or the reason is not relevant or not clear.
+0 = Does not give an opinion, does not use English, says "I don't know," or cannot be understood.
+
+CHECKLIST (decide yes, partly, or not yet for each one)
+- Opinion: Did I clearly choose one?
+- Reason: Did I give a reason that fits my choice?
+- Explain: Did I explain my reason or add a detail or example?
+- Strong words: Did I use words such as because, so, would, could, better than, instead of?
+- Clear: Is my meaning easy to understand?
+
+CLOSE CALLS
+- 3 or 2? One reason is enough for a 3 if it is explained. One short reason with no explanation is a 2.
+- 2 or 1? If the reason makes sense, give at least 2. If there is no reason, or the listener cannot tell how it fits, give 1.
+- Both choices are good choices. Never score which one I chose, and do not say which one you like.
+
+EXAMPLES (a different question: is it better to have a dog or a cat?)
+3 = "I think a dog is better because it can play outside with you, so you get exercise too."   2 = "Dog, because it is fun."   1 = "I think a dog."   0 = "I have homework."`,
+summary:`RUBRIC: SUMMARIZING A TALK (0 to 4 points)
+4 = A clear, full summary of the main points and details. Ideas connect well. Words and grammar are varied, and mistakes do not change the meaning.
+3 = A mostly clear summary of some of the main points, with some basic details. Ideas usually connect. Mistakes sometimes make the meaning harder.
+2 = A partial summary of at least one main point. Ideas sometimes connect. Words are simple or repeated, and mistakes often make the meaning harder.
+1 = Tries to talk about the talk or the pictures, but gives little correct information. May be only words or phrases.
+0 = Not about the talk, not in English, "I don't know," or cannot be understood.
+
+CHECKLIST (decide yes, partly, or not yet for each one)
+- Main points: Did I tell the most important ideas?
+- Details: Did I add important facts?
+- Connected: Did I join my ideas? (first, then, because, so, but, later)
+- Word choice: Did I use some words that fit this topic?
+- Clear: Is my meaning easy to understand?
+
+CLOSE CALLS
+- 4 or 3? A 4 covers all the main points with details, and the ideas connect well.
+- 3 or 2? A 3 covers more than one main point with some details. If most of the talk is missing, give 2.
+- 2 or 1? If one main point is clear and correct, give at least 2.
+- Small mistakes about facts, or leaving out a small fact, are okay if the summary is clear. The words do not have to match the talk.
+
+EXAMPLES (a different talk: how bees help farms)
+4 = "Bees help farms because they carry pollen from flower to flower, so the plants can make fruit. But many bees are dying, so farmers plant flowers to help them."   2 = "The bees go to flowers. It help the farm."   1 = "Bees. They fly."   0 = "I don't know."`};
 
 /* ===================== GRAPHS ===================== */
 const GRAPHS={
@@ -250,14 +321,14 @@ const PEOPLE=[
   need:[{re:/car|bus|walk|drive|driving|ride|pick|train|bike|uber|taxi|trolley/i,ask:"Will you walk, take the bus, or get a ride?",skill:"explained how to get home"}]},
  {say:"All right. What will you do if the game ends late?",start:"If it ends late, I will…",model:"If it ends late, I will call you.",
   need:[{re:/call|text|message|phone|tell you|leave|let you know|come home/i,ask:"How will I know that you are okay?",skill:"made a plan"}]}]},
-{id:"teacher",title:"A teacher",blurb:"Ask for more time on a project.",
- goal:"Your history project is due tomorrow, but you need more time. Ask your teacher politely.",
+{id:"teacher",title:"A teacher",blurb:"Ask for more time on a report.",
+ goal:"Your history report is due tomorrow, but you need more time. Ask your teacher politely.",
  look:{bg:"#e3dcf3",skin:"#8a5a3c",hair:"#1d1a1f",shirt:"#7a3f73",style:"short"},voices:MAN,pitch:.95,alt:.7,
- bye:"That sounds fair. Thank you for talking to me about it.",phrase:"Could I please have two more days to finish my project?",
+ bye:"That sounds fair. Thank you for talking to me about it.",phrase:"Could I please have two more days to finish my report?",
  turns:[
- {say:"Hello! Come in. How can I help you?",start:"Could I please have…",model:"Could I please have more time to finish my history project?",
+ {say:"Hello! Come in. How can I help you?",start:"Could I please have…",model:"Could I please have more time to finish my history report?",
   need:[{re:/\b(can|may|could) (i|you)\b|is it (ok|okay|possible)|would (it|you)|i need|i would like|i'd like/i,ask:"What would you like to ask me?",skill:"made a request"},
-        {re:/time|day|extension|late|tomorrow|monday|tuesday|wednesday|thursday|friday|week/i,ask:"I see. What do you need for your project?",skill:"said what you need"}]},
+        {re:/time|day|extension|late|tomorrow|monday|tuesday|wednesday|thursday|friday|week/i,ask:"I see. What do you need for your report?",skill:"said what you need"}]},
  {say:"Why do you need more time?",start:"I need more time because…",model:"I need more time because I was sick last week.",
   need:[{re:/because|since|sick|absent|so\b|work|help|family|understand|difficult|hard|busy|didn't|did not|couldn't|could not|have to|had to/i,ask:"Can you give me a reason? You can start with the word because.",skill:"gave a reason"}]},
  {say:"I understand. What part have you finished?",start:"I have finished…",model:"I have finished the research and the first slide.",
@@ -267,7 +338,7 @@ const PEOPLE=[
  {say:"That works. Do you need any help from me?",start:"Yes, could you help me with…",model:"Yes, could you help me with the last paragraph?",
   need:[{re:/yes|no\b|help|thank|could|can|please|think|okay|fine/i,ask:"You can say yes or no. What do you think?",skill:"answered an offer of help"}]}]},
 {id:"friend",title:"A friend",blurb:"Apologize for something you forgot.",
- goal:"You borrowed your friend's calculator and forgot it at home. Your friend has a test today. Apologize.",
+ goal:"You have your friend's calculator, but you forgot it at home. Your friend has a test today. Apologize.",
  look:{bg:"#d8edd9",skin:"#e0ac84",hair:"#6b3a1e",shirt:"#d9822b",style:"curly"},voices:TEEN,pitch:1.1,alt:1.25,
  bye:"It's okay. Thanks for telling me the truth. See you in class!",phrase:"I'm really sorry I forgot your calculator. I will bring it tomorrow.",
  turns:[
@@ -290,42 +361,75 @@ const COACH={id:"coach",title:"Coach",look:{bg:"#fbe6c8",skin:"#c98f68",hair:"#7
 const GUIDE={id:"pip",title:"Pip the chicken",look:{bg:"#ffdf8c",style:"hen"},voices:GUIDE_VOICES,pitch:1.14,alt:1.18};
 const [PARENT,TEACHER,FRIEND]=PEOPLE;PARENT.short="The Basketball Game";TEACHER.short="More Time";FRIEND.short="The Calculator";
 
-/* ===================== THE SIX ASSIGNMENTS =====================
+/* ===================== THE ASSIGNMENTS =====================
    setup = what the chicken says (instructions)    say = what the person says    with = who the student talks to
    need = words to listen for, and the follow-up if they are missing
    short/more = if the answer has fewer words than "short", the coach says "more"    start = what Help says */
-const HOW="Tap the red button and talk. Tap it again when you are done. Then tap next.";
+/* what Pip says on the "How to use this" page; each line lights up the button with the same number */
+const HOWTO=[["Hi! I am Pip. I will show you how to practice speaking."],
+["To answer, tap the red button and talk. The green bars move when it hears you. Tap the button again when you are done.",0],
+["If you like your answer, tap next.",1],["To keep talking, tap add more.",2],["To start your answer over, tap say it again.",3],
+["To hear the question again, tap repeat.",4],["If you do not know how to start, tap help.",5],["To change the voice, tap voice.",6],
+["At the end, tap copy my conversation. Then paste it into your A I tool to get your score.",7],
+["Your work is saved on this device. To find it later, tap my conversations.",8],["Now, choose an assignment. Have fun!"]];
+const HOWPAGE={title:"How to use this",how:true,art:"buttons"};
 const SUPPORT={re:/support|true|false|\byes\b|\bno\b|\bnot\b|isn't|correct|wrong|right|agree/i,ask:"So, is the claim supported, or not supported?"};
 const PROOF={re:/\d|\b(ten|twenty|forty|sixty|seventy|six|seven|because|more|less|fewer|higher|lower|highest|most|only)\b/i,ask:"How do you know? Use details from the graph."};
 const DESCRIBE="What does the graph show? Include details from the graph in your answer.";
 const MORE="Tell me more. What other details can you see in the graph?";
 const ASSIGN=[
 {n:1,title:"Ask for something",rubrics:["speech"],each:true,
- intro:"Hi! I am Pip. I will tell you about three situations. Then you will meet a person. Tell the person exactly what you would say. "+HOW,
+ intro:"I will tell you about three situations. Then you will meet a person. Tell the person exactly what you would say.",
  steps:[
  {setup:"Here is the first situation. You want to stay after school on Thursday for band practice. You need permission. What would you say to your parent?",with:PARENT,say:"Hi! What do you need?",name:"Band Practice",strong:"permission to stay after school; Thursday or band practice",start:"Can I stay"},
- {setup:"Here is the next situation. You were absent yesterday. You want to know when the science project is due. What would you say to your classmate?",with:FRIEND,as:"CLASSMATE",say:"Hey! What's up?",name:"The Science Project",strong:"a question about when the science project is due",start:"Do you know when"},
+ {setup:"Here is the next situation. You were absent yesterday. You want to know when the science report is due. What would you say to your classmate?",with:FRIEND,as:"CLASSMATE",say:"Hey! What's up?",name:"The Science Report",strong:"a question about when the science report is due",start:"Do you know when"},
  {setup:"Here is the last situation. You do not understand question four on your math homework. What would you say to your teacher?",with:TEACHER,say:"Hello! How can I help you?",name:"Math Homework",strong:"a polite request for help with question 4 or the math homework",start:"Could you help me"}]},
 {n:2,title:"Respond to someone",rubrics:["speech"],each:true,
- intro:"Hi! I am Pip. I will tell you about three situations. Then a person will talk to you. Answer the person. Be clear and polite. "+HOW,
+ intro:"I will tell you about three situations. Then a person will talk to you. Answer the person. Be clear and polite.",
  steps:[
- {setup:"Here is the first situation. You borrowed a calculator from your friend. You forgot to bring it back today. What would you say to your friend?",with:FRIEND,say:"Hey! Do you have my calculator?",name:"The Calculator",strong:"an apology; says the calculator is not here; a plan to bring it",start:"I'm sorry"},
+ {setup:"Here is the first situation. You have your friend's calculator. You forgot to bring it back today. What would you say to your friend?",with:FRIEND,say:"Hey! Do you have my calculator?",name:"The Calculator",strong:"an apology; says the calculator is not here; a plan to bring it",start:"I'm sorry"},
  {setup:"Here is the next situation. Your friend wants to play soccer, but you have to take care of your little brother. What would you say to your friend?",with:FRIEND,say:"Hi! Do you want to play soccer with us today?",name:"Soccer",strong:"a polite no; the reason is taking care of a little brother",start:"Thanks, but I can't"},
- {setup:"Here is the last situation. Your project partner wants to start the project the night before it is due. You think that is too late. What would you say to your partner?",with:FRIEND,as:"PARTNER",say:"Let's start our project the night before it is due. Okay?",name:"The Project Date",strong:"polite disagreement; the reason is that it is too late; a better time",start:"I think we should"}]},
+ {setup:"Here is the last situation. Your partner wants to start the report the night before it is due. You think that is too late. What would you say to your partner?",with:FRIEND,as:"PARTNER",say:"Let's start our report the night before it is due. Okay?",name:"The Report Date",strong:"polite disagreement; the reason is that it is too late; a better time",start:"I think we should"}]},
 {n:3,title:"Keep the conversation going",rubrics:["speech"],people:true},
 {n:4,title:"Describe a graph",graph:"A",rubrics:["describe"],
- intro:"Hi! I am Pip. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
+ intro:"Look at the graph. Read the title, the labels, and the numbers. Now the coach will ask you questions.",
  steps:[{say:DESCRIBE,short:14,more:MORE,start:"The graph shows"},
         {say:"What is the biggest change you see in the graph? Tell me the years and the numbers.",short:6,more:"Which years, and what are the numbers?",start:"The biggest change is from"}]},
 {n:5,title:"Is the claim supported?",graph:"B",rubrics:["claim"],each:true,
- intro:"Hi! I am Pip. Look at the graph. Read the title, the labels, and the numbers. The coach will tell you two claims. Say if the graph supports each claim. "+HOW,
+ intro:"Look at the graph. Read the title, the labels, and the numbers. The coach will tell you two claims. Say if the graph supports each claim.",
  steps:[{name:"Walk or Car",say:"Here is the first claim. More students walk to school than ride in a car. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"},
         {name:"The Bus",say:"Here is the next claim. The bus is the most common way to get to school. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"}]},
 {n:6,title:"Put it together",graph:"C",rubrics:["describe","claim"],
- intro:"Hi! I am Pip. This time, answer two questions and share your idea. Look at the graph. Read the title, the labels, and the numbers. "+HOW+" Now the coach will ask you questions.",
+ intro:"Look at the graph. Read the title, the labels, and the numbers. Now the coach will ask you questions.",
  steps:[{say:DESCRIBE,short:14,more:MORE,start:"The graph shows"},
         {say:"Now listen to this claim. Students in grade twelve sleep more than students in grade nine. Is this claim supported, or not supported, by the graph? Use details from the graph to explain.",need:[SUPPORT,PROOF],start:"The claim is"},
-        {say:"Last question. Why do you think this happens?",short:5,more:"Tell me more about your idea.",start:"I think this happens because"}]}
+        {say:"Last question. Why do you think this happens?",short:5,more:"Tell me more about your idea.",start:"I think this happens because"}]},
+{n:7,title:"Talk about a picture",art:"garden",rubrics:["scene"],
+ intro:"Look at the picture. Look at the people and the place. The coach will ask you four questions about it.",
+ key:"PICTURE NOTES (I can see the picture; you cannot): A school garden on a sunny day. Behind the garden there is a school building with a flag and a sign that says SCHOOL. In the garden, a girl in a yellow shirt is watering plants with a watering can, and a boy in a red shirt is digging with a shovel. At a picnic table on the grass, a girl in a purple shirt is writing in a notebook, and a boy in a green shirt is reading a book.",
+ score:"Give a separate score for each question. Questions 1 and 2 are 0 or 1. Questions 3 and 4 are 0 to 2.",
+ boxes:[["QUESTION #1: The Yellow Shirt","scene",1],["QUESTION #2: The Red Shirt","scene",1],["QUESTION #3: The Place","scene",2],["QUESTION #4: Two Groups","scene",2]],
+ steps:[{say:"What is the girl in the yellow shirt doing?",short:2,more:"Tell me what she is doing.",start:"She is"},
+        {say:"What is the boy in the red shirt doing?",short:2,more:"Tell me what he is doing.",start:"He is"},
+        {say:"Where are these students? How do you know?",need:[{re:/because|\bsee\b|there (is|are)|there's|\bby the\b|\bhas\b|\bhave\b|sign|flag|building|plants|student/i,ask:"How do you know?"}],start:"I think they are at"},
+        {say:"Look at the students in the garden, and the students at the table. How are the two groups different?",short:9,more:"Tell me more about both groups.",start:"The students in the garden are"}]},
+{n:8,title:"Share your opinion",rubrics:["opinion"],
+ intro:"The coach will ask you two questions about your opinion. There is no wrong choice. Choose one, and give reasons to support your opinion.",
+ score:"Give a separate score for each question, from 0 to 3.",
+ boxes:[["OPINION #1: A New Club","opinion",3],["OPINION #2: The School Day","opinion",3]],
+ steps:[{say:"Your school can start one new club, a cooking club or a soccer club. Which club would be better for students? Give your opinion, and give reasons to support it.",
+         need:[{re:/cook|soccer|football|food|first|second|one/i,ask:"Which club would be better, cooking or soccer?"},{re:/because|cause|since|\bso\b|reason|help|learn|healthy|fun|can|would|could/i,ask:"Why? Give a reason to support your opinion."}],short:14,more:"Tell me more about your choice.",start:"I think the best club would be"},
+        {say:"Your school wants to change the school day. School can start later in the morning, or end earlier in the afternoon. Which one would be better for students? Give your opinion, and give reasons to support it.",
+         need:[{re:/late|early|earlier|start|end|morning|afternoon|sleep|first|second/i,ask:"Which would be better, starting later or ending earlier?"},{re:/because|cause|since|\bso\b|reason|help|sleep|tired|more time|can|would|could/i,ask:"Why? Give a reason to support your opinion."}],short:14,more:"Tell me more about your choice.",start:"I think it would be better to"}]},
+{n:9,title:"Summarize a talk",art:"otters",rubrics:["summary"],
+ intro:"The coach will give a short talk. Listen, and look at the pictures. Then you will tell the main points and important details.",
+ key:"MAIN POINTS OF THE TALK: (1) Sea otters are ocean animals with thick fur, and they float on their backs to eat. (2) Otters eat sea urchins. When people hunted the otters for fur, there were too many urchins, and they ate the kelp. (3) A law in 1911 helped to protect otters. Where otters live again, kelp forests can grow back and give other animals food and a home.",
+ score:"Give ONE score, from 0 to 4, for the summary. Use all of the student's answers together. The three COACH lines about sea otters are the talk.",
+ boxes:[["MY SUMMARY: Sea Otters","summary",4]],
+ steps:[{parts:["Today I will tell you how sea otters help the ocean. Sea otters live in the ocean near California and Alaska. They have very thick fur that keeps them warm. They often float on their backs while they eat.",
+   "Sea otters eat animals called sea urchins. Sea urchins are small and round, with sharp points. They eat kelp, which is a very tall ocean plant. Long ago, people hunted sea otters for their fur, and most of the otters disappeared. Then there were too many sea urchins, and they ate a lot of the kelp.",
+   "In 1911, countries made an agreement to protect sea otters. Slowly, otters came back to some places. They ate the urchins, and the kelp could grow again. Kelp forests give many fish and other animals food and a safe home. So when we protect one animal, we can help many others."],
+   say:"Now it is your turn. Tell me what the talk was about. Use the pictures to help you. Include the main points and important details.",short:45,more:"What else can you tell me about what you heard?",start:"The talk was about"}]}
 ];
 const DESCRIBES=/\bi (would|will|'d) (say|ask|tell) (that|him|her|them|my|if|the|to)\b/i;
 
@@ -384,6 +488,38 @@ function chart(g,mini){
  if(!mini)s+=g.x.map((x,i)=>`<text x="${X(i)}" y="${H-B+25}" text-anchor="middle" font-size="17">${x}</text>`).join("")+`<text x="${L+(W-L-R)/2}" y="${H-14}" text-anchor="middle" font-size="17">${g.xl}</text><text transform="translate(20 ${T+h/2}) rotate(-90)" text-anchor="middle" font-size="17">${g.yl}</text>`;
  return s+"</svg>";
 }
+/* original drawings for assignments 7 and 9 */
+const ART={
+buttons:()=>'<div class="demo">'+[["Tap to talk","red"],["Next","dark"],["Add more"],["Say it again"],["Repeat"],["Help"],["Voice"],["Copy my conversation","dark wide"],["My conversations","dark wide"]].map(([x,c],i)=>`<div class="panel ${c||""}" data-p="${i}">${x}</div>`).join("")+'</div>',
+garden(){
+ const head=(x,y,skin,hair,long)=>`${long?`<path d="M${x-24} ${y}C${x-28} ${y-36} ${x+28} ${y-36} ${x+24} ${y}L${x+25} ${y+34}H${x-25}Z" fill="${hair}"/>`:""}<circle cx="${x}" cy="${y}" r="20" fill="${skin}"/><path d="M${x-21} ${y-2}C${x-22} ${y-30} ${x+22} ${y-30} ${x+21} ${y-2}Q${x+4} ${y-14} ${x-21} ${y-2}Z" fill="${hair}"/><circle cx="${x-7}" cy="${y+3}" r="2.3" fill="#23180f"/><circle cx="${x+7}" cy="${y+3}" r="2.3" fill="#23180f"/><path d="M${x-5} ${y+10}Q${x} ${y+14} ${x+5} ${y+10}" stroke="#5b1f22" stroke-width="2" fill="none"/>`;
+ const arm=(d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const plant=(x,y,c)=>`<path d="M${x} ${y}V${y-26}M${x} ${y-8}Q${x-14} ${y-12} ${x-15} ${y-24}M${x} ${y-12}Q${x+13} ${y-15} ${x+14} ${y-27}" stroke="#2f7d3b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="${y-30}" r="7" fill="${c}"/>`;
+ return `<svg viewBox="0 0 640 470" role="img" aria-label="Picture for assignment 7" style="border-radius:12px"><rect width="640" height="470" fill="#bfe3f7"/><circle cx="66" cy="62" r="30" fill="#ffd34d"/><g fill="#fff"><ellipse cx="180" cy="58" rx="38" ry="14"/><ellipse cx="206" cy="48" rx="26" ry="15"/></g>
+ <rect y="222" width="640" height="248" fill="#8ccb6e"/>
+ <rect x="286" y="84" width="318" height="146" fill="#e9b48a"/><path d="M272 90L445 40L618 90Z" fill="#a8503c"/><rect x="386" y="98" width="118" height="30" rx="4" fill="#fff"/><text x="445" y="120" text-anchor="middle" font-size="22" font-weight="700" fill="#1b2a41">SCHOOL</text>
+ <g fill="#cfeaf7" stroke="#fff" stroke-width="5"><rect x="306" y="142" width="50" height="46"/><rect x="368" y="142" width="40" height="46"/><rect x="484" y="142" width="40" height="46"/><rect x="536" y="142" width="50" height="46"/></g><rect x="424" y="148" width="44" height="82" fill="#6c3f2c"/><circle cx="459" cy="192" r="3.5" fill="#ffd34d"/>
+ <path d="M254 232V70" stroke="#7d8794" stroke-width="6"/><path d="M257 74Q276 64 294 76T330 78V112Q312 122 294 110T257 110Z" fill="#2f6fd0"/>
+ <path d="M24 312H330L306 440H0V350Z" fill="#8a5a35"/><path d="M20 344H322M10 382H316M0 420H308" stroke="#74492a" stroke-width="5"/>
+ ${plant(40,340,"#e5484d")}${plant(82,340,"#e5484d")}${plant(124,340,"#ffb02e")}${plant(30,404,"#ffb02e")}${plant(72,404,"#e5484d")}
+ <path d="M110 322V380M130 322V380" stroke="#31507e" stroke-width="15" stroke-linecap="round"/><rect x="97" y="254" width="46" height="74" rx="15" fill="#f6c51f"/>${head(120,232,"#c98f68","#2e211c",true)}${arm("M134 272L160 292","#f6c51f")}<g fill="#4a90c2"><path d="M150 288H188V322H150Z"/><path d="M188 306L214 288L218 294L188 318Z"/></g><path d="M156 288Q169 270 182 288" fill="none" stroke="#4a90c2" stroke-width="5"/><g stroke="#2f8fd6" stroke-width="4" stroke-linecap="round"><path d="M220 300V310M228 308V320M218 320V330M232 328V338"/></g>${plant(222,374,"#ffb02e")}
+ <g transform="translate(44 2)"><path d="M252 356V412M272 356V412" stroke="#2b2b3a" stroke-width="15" stroke-linecap="round"/><rect x="239" y="288" width="46" height="74" rx="15" fill="#d93a3a"/>${head(262,266,"#8a5a3c","#1d1a1f")}<path d="M214 304L190 414" stroke="#a9773f" stroke-width="7" stroke-linecap="round"/><path d="M178 402L204 408L196 442Q178 440 172 428Z" fill="#8c97a5"/>${arm("M248 304L212 318","#d93a3a")}${arm("M252 318L206 346","#d93a3a")}<path d="M132 440Q150 414 170 440Z" fill="#5a3620"/></g>
+ <path d="M405 372V436M425 372V436" stroke="#31507e" stroke-width="15" stroke-linecap="round"/><path d="M535 372V436M555 372V436" stroke="#3b3b4a" stroke-width="15" stroke-linecap="round"/><rect x="391" y="296" width="48" height="78" rx="15" fill="#7d4bb3"/>${head(415,274,"#e0ac84","#7a3b1c",true)}<rect x="521" y="296" width="48" height="78" rx="15" fill="#2f8f57"/>${head(545,274,"#b97a56","#2e211c")}
+ <rect x="352" y="396" width="264" height="13" rx="5" fill="#a86f3d"/><rect x="348" y="360" width="272" height="16" rx="5" fill="#c58a52"/><path d="M388 376L372 446M580 376L596 446" stroke="#a86f3d" stroke-width="12" stroke-linecap="round"/>
+ <path d="M396 358L402 340H448L446 358Z" fill="#fff" stroke="#9aa7b8" stroke-width="2"/><path d="M408 347H438M406 353H430" stroke="#9aa7b8" stroke-width="2"/>${arm("M398 316L388 342L404 350","#7d4bb3")}${arm("M432 316L444 334L436 344","#7d4bb3")}<path d="M436 348L450 324" stroke="#ffb02e" stroke-width="5" stroke-linecap="round"/>
+ <path d="M514 320Q530 312 545 322Q560 312 576 320V354Q560 346 545 356Q530 346 514 354Z" fill="#e5484d"/><path d="M545 322V356" stroke="#a82e33" stroke-width="3"/>${arm("M526 314L510 338","#2f8f57")}${arm("M564 314L580 338","#2f8f57")}</svg>`},
+otters(){
+ const n="abcdefgh"[henCount++%8]+henCount+"_";
+ const urchin=(x,y,q=1)=>`<g transform="translate(${x} ${y}) scale(${q})"><g stroke="#5b2a7a" stroke-width="3.4" stroke-linecap="round">${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return `<path d="M0 0L${(Math.cos(a)*22).toFixed(1)} ${(Math.sin(a)*22).toFixed(1)}"/>`}).join("")}</g><circle r="12" fill="#7a3ba0"/></g>`;
+ const kelp=(x,top,bottom)=>{let d=`<path d="M${x} ${bottom}Q${x-9} ${(top+bottom)/2} ${x} ${top}" stroke="#4d7a2a" stroke-width="6" fill="none"/>`;for(let y=bottom-16,i=0;y>top;y-=24,i++)d+=`<ellipse cx="${x+(i%2?14:-16)}" cy="${y}" rx="14" ry="6" fill="#6f9c36" transform="rotate(${i%2?-25:25} ${x+(i%2?14:-16)} ${y})"/>`;return d};
+ const fish=(x,y,c,f=1)=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><ellipse rx="17" ry="10" fill="${c}"/><path d="M-14 0L-28 -10V10Z" fill="${c}"/><circle cx="9" cy="-2" r="2.4" fill="#1b2a41"/></g>`;
+ const face=(x,y)=>`<circle cx="${x-19}" cy="${y-15}" r="6" fill="#6b452c"/><circle cx="${x+19}" cy="${y-15}" r="6" fill="#6b452c"/><circle cx="${x}" cy="${y}" r="25" fill="#7d5335"/><ellipse cx="${x}" cy="${y+7}" rx="17" ry="13" fill="#d8b48e"/><circle cx="${x-10}" cy="${y-5}" r="3.4" fill="#1d1410"/><circle cx="${x+10}" cy="${y-5}" r="3.4" fill="#1d1410"/><ellipse cx="${x}" cy="${y+2}" rx="5.5" ry="4" fill="#1d1410"/><path d="M${x-6} ${y+11}Q${x} ${y+16} ${x+6} ${y+11}" stroke="#5b3a24" stroke-width="2.4" fill="none"/><path d="M${x-14} ${y+7}H${x-30}M${x+14} ${y+7}H${x+30}" stroke="#5b3a24" stroke-width="1.5"/>`;
+ const panel=(i,body)=>`<g class="panel" data-p="${i}"><svg x="${i*216}" y="0" width="204" height="330" viewBox="0 0 204 330"><defs><clipPath id="pan${n}${i}"><rect width="204" height="330" rx="14"/></clipPath></defs><g clip-path="url(#pan${n}${i})">${body}</g><rect x="1.5" y="1.5" width="201" height="327" rx="14" fill="none" stroke="#1b2a41" stroke-width="3"/><circle cx="26" cy="26" r="16" fill="#fff"/><text x="26" y="33" text-anchor="middle" font-size="20" font-weight="700" fill="#1b2a41">${i+1}</text></svg></g>`;
+ return `<svg viewBox="0 0 636 330" role="img" aria-label="Three pictures for assignment 9">
+ ${panel(0,`<rect width="204" height="330" fill="#cdeaf8"/><circle cx="164" cy="44" r="22" fill="#ffd34d"/><path d="M0 186Q26 174 52 186T104 186T156 186T208 186V330H0Z" fill="#3a93c9"/><path d="M30 196C44 164 150 164 184 190C196 170 204 176 196 200C178 226 60 232 30 196Z" fill="#6b452c"/><ellipse cx="116" cy="190" rx="44" ry="15" fill="#946543"/>${face(48,172)}${urchin(112,166,.62)}<path d="M92 184Q96 166 106 168M134 184Q130 166 119 168" stroke="#6b452c" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M0 226Q26 214 52 226T104 226T156 226T208 226M0 268Q26 256 52 268T104 268T156 268T208 268" stroke="#6bb5de" stroke-width="5" fill="none"/>`)}
+ ${panel(1,`<rect width="204" height="330" fill="#2f86ba"/><path d="M0 284Q60 270 110 284T204 280V330H0Z" fill="#d9c08a"/>${kelp(46,170,290)}${kelp(150,212,288)}<path d="M96 288Q90 262 98 246M182 284V254" stroke="#4d7a2a" stroke-width="6" fill="none"/>${urchin(32,286)}${urchin(70,296)}${urchin(106,280)}${urchin(136,300)}${urchin(172,286)}${urchin(58,238,.85)}${urchin(98,240,.8)}${urchin(152,226,.8)}${urchin(184,246,.7)}`)}
+ ${panel(2,`<rect width="204" height="330" fill="#2f97c4"/><path d="M0 288Q60 276 110 288T204 284V330H0Z" fill="#d9c08a"/>${kelp(28,54,294)}${kelp(76,34,292)}${kelp(132,52,292)}${kelp(182,30,290)}${fish(104,250,"#ffb02e")}${fish(54,206,"#f2705a",-1)}${fish(158,222,"#ffe08a")}${fish(106,66,"#f2705a",-1)}${urchin(160,298,.75)}<path d="M66 172C90 138 150 138 176 164C190 154 196 166 184 178C158 196 96 198 66 172Z" fill="#6b452c"/><path d="M104 186L96 204M140 186L148 204" stroke="#6b452c" stroke-width="11" stroke-linecap="round"/>${face(62,158)}`)}</svg>`}};
+const shown=i=>document.querySelectorAll("#graph .panel").forEach(p=>p.style.opacity=i===undefined||+p.dataset.p===i?1:.28);
 const close=k=>avatar(k).replace('viewBox="0 0 400 440"','viewBox="0 34 400 316"');
 
 /* ===================== STATE ===================== */
@@ -394,22 +530,23 @@ let host=$("face"),A,P,S=GUIDE,steps,t,answer,asked,talk=[],hints=0,repeats=0,la
 $("homeface").innerHTML=close(GUIDE.look);
 $("t1").innerHTML=[PARENT.look,FRIEND.look,TEACHER.look].map((k,i)=>`<a href="#${i+1}"><div class="pic" style="background:${k.bg}">${close(k)}</div><strong>${i+1}. ${ASSIGN[i].title}</strong></a>`).join("");
 $("t2").innerHTML=["A","B","C"].map((k,i)=>`<a href="#${i+4}"><div class="pic g">${chart(GRAPHS[k],true)}</div><strong>${i+4}. ${ASSIGN[i+3].title}</strong></a>`).join("");
+$("t3").innerHTML=[`<div class="pic g" style="padding:0">${ART.garden().replace('viewBox="0 0 640 470"','viewBox="60 200 540 250" preserveAspectRatio="xMidYMid slice"')}</div>`,`<div class="pic" style="background:${COACH.look.bg}">${close(COACH.look)}</div>`,`<div class="pic g" style="padding:8px">${ART.otters()}</div>`].map((h,i)=>`<a href="#${i+7}">${h}<strong>${i+7}. ${ASSIGN[i+6].title}</strong></a>`).join("");
 $("faces").innerHTML=PEOPLE.map((p,i)=>`<button data-i="${i}"><div class="pic" style="height:230px;background:${p.look.bg}">${close(p.look)}</div><strong>${p.title}</strong></button>`).join("");
 function show(id){["home","pick","call","end","record","saved"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
 function mode(m){$("stage").className="stage "+m;$("status").textContent={talking:"Speaking",listening:"Listening to you",ready:"Your turn",wait:"Ready"}[m]}
 function face(c){S=c;host=$("face");host.innerHTML=avatar(c.look);$("stage").style.background=c.look.bg}
 
-/* ===================== PAGES: #1 to #6 ===================== */
-const NOT_HEARD="I did not hear you. Tap the red button and try again.",NO_MIC="The microphone is not working. Please ask your teacher for help.",DONE="You finished! I saved your whole conversation. Tap copy my conversation. Then open your A I tool, and paste it one time to get your score and feedback.";
-const HERE="I am right here! Say it to me.",helpLine=x=>"You can start like this. "+x.replace("…","")+"...",introFor=(a,p)=>a.people?`Hi! I am Pip. Listen to your goal. ${p.goal} ${HOW} Here we go.`:a.intro;
+/* ===================== PAGES: #1 to #9 ===================== */
+const NOT_HEARD="I did not hear you. Tap the red button and try again.",NO_MIC="The microphone is not working. Please ask your teacher for help.",DONE="You finished! Tap copy my conversation. Then paste it into your A I tool to get your score.";
+const HERE="I am right here! Say it to me.",helpLine=x=>"You can start like this. "+x.replace("…","")+"...",introFor=(a,p)=>a.people?`Listen to your goal. ${p.goal}`:a.intro;
 /* every spoken line, with its file name; the same words by the same person share one file */
 const FILES=new Map(),LINES=[];
 function addLine(c,file,x){const k=c.id+"|"+x;if(x&&!FILES.has(k)){FILES.set(k,file);LINES.push({c,file,x})}}
 ASSIGN.forEach(a=>(a.people?PEOPLE:[null]).forEach(p=>{
  const id=p?"a3-"+p.id:"a"+a.n;addLine(GUIDE,id+"-intro",introFor(a,p));
- (p?p.turns:a.steps).forEach((q,i)=>{const n=`${id}-q${i+1}`,c=p||q.with||COACH;addLine(GUIDE,n+"-setup",q.setup);addLine(c,n,q.say);(q.need||[]).forEach((d,j)=>addLine(c,`${n}-ask${j+1}`,d.ask));addLine(c,n+"-more",q.more);addLine(GUIDE,n+"-help",helpLine(q.start))});
+ (p?p.turns:a.steps).forEach((q,i)=>{const n=`${id}-q${i+1}`,c=p||q.with||COACH;addLine(GUIDE,n+"-setup",q.setup);(q.parts||[]).forEach((x,j)=>addLine(c,`${n}-talk${j+1}`,x));addLine(c,n,q.say);(q.need||[]).forEach((d,j)=>addLine(c,`${n}-ask${j+1}`,d.ask));addLine(c,n+"-more",q.more);addLine(GUIDE,n+"-help",helpLine(q.start))});
  if(p)addLine(p,id+"-bye",p.bye)}));
-PEOPLE.forEach(p=>addLine(p,p.id+"-here",HERE));addLine(GUIDE,"not-heard",NOT_HEARD);addLine(GUIDE,"no-mic",NO_MIC);addLine(GUIDE,"finished",DONE);
+PEOPLE.forEach(p=>addLine(p,p.id+"-here",HERE));addLine(GUIDE,"not-heard",NOT_HEARD);addLine(GUIDE,"no-mic",NO_MIC);addLine(GUIDE,"finished",DONE);HOWTO.forEach((h,i)=>addLine(GUIDE,"how-"+(i+1),h[0]));
 function recordList(){
  $("lines").innerHTML="";LINES.forEach(l=>{const d=document.createElement("div"),a=document.createElement("div"),q=document.createElement("p"),b=document.createElement("button");d.className="who";
   a.innerHTML=`<strong>${l.c.title}</strong><br><code>${l.file}.mp3</code>`;q.textContent=l.x;b.textContent="Copy words";b.onclick=()=>navigator.clipboard.writeText(l.x).then(()=>b.textContent="Copied");d.append(a,q,b);$("lines").append(d)});show("record");
@@ -433,21 +570,28 @@ $("wipe").onclick=()=>{if($("wipe").textContent==="Delete all"){$("wipe").textCo
 $("savedBtn").onclick=()=>{hush();if(location.hash==="#saved")savedList();else location.hash="#saved"};
 function route(){
  if(/[?&]record\b/.test(location.search))return recordList();
- hush();stopListening();if(location.hash==="#saved"){document.title="My conversations";return savedList()}
+ hush();stopListening();if(location.hash==="#how"){document.title="Speaking Practice";A=HOWPAGE;return open_()}
+ if(location.hash==="#saved"){document.title="My conversations";return savedList()}
  const n=+location.hash.slice(1);A=ASSIGN[n-1];
  if(!A){document.title="Speaking Practice";return show("home")}
  document.title=`${n}. ${A.title}`;if(A.people)return show("pick");open_()
 }
 function open_(){
- $("name").textContent=`${A.n}. ${A.title}`;$("grid").className="call"+(A.graph?" g":"");$("graph").innerHTML=A.graph?chart(GRAPHS[A.graph]):"";
+ $("name").textContent=A.how?A.title:`${A.n}. ${A.title}`;$("start").textContent="Start";$("grid").className="call"+(A.graph||A.art?" g":"");$("graph").innerHTML=A.graph?chart(GRAPHS[A.graph]):A.art?ART[A.art]():"";
  face(GUIDE);mode("wait");$("cap").hidden=true;$("start").hidden=false;$("controls").hidden=true;show("call");
 }
 window.onhashchange=route;
 $("faces").onclick=e=>{const b=e.target.closest("button");if(b){P=PEOPLE[b.dataset.i];open_();begin()}};
 $("start").onclick=()=>begin();
+/* tapping an assignment starts it right away; opening a link such as #4 shows Start first, because browsers do not talk until someone taps */
+const jump=h=>{history.pushState(null,"",h);route();if(!A.people)begin()};
+document.querySelectorAll("#t1 a,#t2 a,#t3 a").forEach(a=>a.onclick=e=>{e.preventDefault();jump(a.getAttribute("href"))});
+$("how").onclick=()=>jump("#how");
 async function begin(){
+ if(A.how){$("start").hidden=true;const me=run;await voicesReady();if(me!==run)return;await play(HOWTO.map(([x,i])=>[GUIDE,x,i]));shown();mode("wait");$("start").textContent="Play again";$("start").hidden=false;return}
  talk=[];hints=repeats=0;t=0;steps=A.people?P.turns:A.steps;$("start").hidden=true;$("controls").hidden=false;resetInput();
  if(RECORDED&&synth)synth.speak(new SpeechSynthesisUtterance(""));
+ const here=run;lock(true);await voicesReady();if(here!==run)return;
  await play([[GUIDE,introFor(A,P)]]);ask();
 }
 
@@ -460,8 +604,11 @@ function mouth(on){
   m.setAttribute("ry",h);m.setAttribute("rx",w);g.setAttribute("ry",h*.35);g.setAttribute("cy",264+h*.55)},105);
 }
 
-let picks={};try{picks=JSON.parse(localStorage.getItem("talkVoices")||"{}")}catch(e){}
-function english(){return synth?synth.getVoices().filter(v=>/^en/i.test(v.lang)&&!/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|rocko|fred|ralph|kathy/i.test(v.name)):[]}
+let picks={};try{picks=JSON.parse(localStorage.getItem("talkVoicesUS")||"{}")}catch(e){}
+function anyEnglish(){return synth?synth.getVoices().filter(v=>/^en/i.test(v.lang)&&!/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|rocko|fred|ralph|kathy/i.test(v.name)):[]}
+function english(){const all=anyEnglish(),us=all.filter(v=>/^en[-_]us/i.test(v.lang));return us.length?us:all}
+/* some browsers load their voices late; speaking too early uses the wrong one */
+function voicesReady(){return new Promise(ok=>{let n=0;(function look(){if(!synth||synth.getVoices().length||++n>20)ok();else setTimeout(look,100)})()})}
 function voice(){
  const all=english(),mine=all.find(v=>v.name===picks[S.id]);if(mine)return{v:mine,p:S.pitch};
  for(const n of S.voices){const v=all.find(v=>new RegExp("(^|\\W)"+n+"(\\W|$|Online)","i").test(v.name));if(v)return{v,p:S.pitch}}
@@ -483,8 +630,11 @@ function speak(text){
   else device();
   function device(){
   if(!synth)return;
-  synth.cancel();const c=voice(),u=new SpeechSynthesisUtterance(text);if(c.v)u.voice=c.v;u.lang=c.v?c.v.lang:"en-US";u.rate=rate;u.pitch=c.p;
-  u.onstart=()=>{began=true;if(id===run)$("cap").hidden=!WORDS};u.onend=fin;window._u=u;synth.speak(u);
+  synth.cancel();const c=voice(),bits=[];let i=0;
+  (sayLike(text).match(/[^.?!]+[.?!]+|[^.?!]+$/g)||[text]).forEach(p=>{const k=bits.length-1;if(k>=0&&(bits[k]+p).length<150)bits[k]+=p;else bits.push(p)});
+  (function next(){
+   if(id!==run||over)return;const u=new SpeechSynthesisUtterance(bits[i++].trim());if(c.v)u.voice=c.v;u.lang=c.v?c.v.lang:"en-US";u.rate=rate;u.pitch=c.p;
+   u.onstart=()=>{began=true;if(id===run)$("cap").hidden=!WORDS};u.onend=()=>i<bits.length?next():fin();window._u=u;synth.speak(u)})();
   }
  });
 }
@@ -496,32 +646,33 @@ function noMic(){resetInput();$("alert").hidden=false;aside(NO_MIC)}
 $("mic").onclick=()=>{
  if(rec){rec.stop();return}
  if(!SR)return noMic();
- pending="";const r=rec=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;
+ pending="";const before=kept;kept="";const r=rec=new SR();r.lang="en-US";r.interimResults=true;r.continuous=true;
  r.onspeechstart=()=>heard();
- r.onresult=e=>{pending=Array.from(e.results).map(x=>x[0].transcript).join(" ").replace(/\s+/g," ").trim();heard()};
+ r.onresult=e=>{const said=Array.from(e.results).map(x=>x[0].transcript).join(" ").replace(/\s+/g," ").trim();pending=(before+" "+said).trim();heard()};
  r.onerror=e=>{if(r!==rec)return;const bad=/not-allowed|service|audio-capture|network|language/.test(e.error);stopListening();mode("ready");if(bad)noMic();else aside(NOT_HEARD)};
- r.onend=()=>{if(r!==rec)return;stopListening();mode("ready");if(pending){$("mic").hidden=true;$("confirm").hidden=false;$("heard").hidden=false;$("heardNote").textContent="I heard you!"}else aside(NOT_HEARD)};
+ r.onend=()=>{if(r!==rec)return;stopListening();mode("ready");if(!pending)pending=before;if(pending){$("mic").hidden=true;$("confirm").hidden=false;$("add").hidden=A.n<4;$("heard").hidden=false;$("heardNote").textContent="I heard you!"}else aside(NOT_HEARD)};
  try{r.start();mode("listening");$("mic").classList.add("on");$("mic").textContent="Tap when you are done";$("heardNote").textContent="";$("heard").hidden=false;bars(true)}catch(e){stopListening();noMic()}
 };
 /* sound bars: they jump only when the browser is really picking up speech; the words are never shown */
 $("bars").innerHTML="<i></i>".repeat(17);
-let level=0,barTimer;
+let level=0,barTimer,kept="";
 function bars(on){clearInterval(barTimer);level=0;const b=[...$("bars").children];
  const draw=()=>{b.forEach((e,i)=>{const mid=1-Math.abs(i-8)/11;e.style.transform=`scaleY(${Math.max(.1,Math.min(1,level*mid*(.35+Math.random()*.75)))})`});level=Math.max(on?.14:.1,level*.86)};
  draw();if(on)barTimer=setInterval(draw,110)}
 function heard(){level=1}
 $("send").onclick=()=>take(pending);
+$("add").onclick=()=>{const k=pending;resetInput();kept=k;$("mic").click()};
 $("redo").onclick=()=>{resetInput();$("mic").click()};
-function resetInput(){pending="";$("heard").hidden=true;$("confirm").hidden=true;$("alert").hidden=true;$("mic").hidden=false}
+function resetInput(){pending=kept="";$("heard").hidden=true;$("confirm").hidden=true;$("alert").hidden=true;$("mic").hidden=false}
 
 /* ===================== CONVERSATION ===================== */
 /* play a list of [who, words]; Pip gives instructions, people have the conversation */
-async function play(seq){for(const [c,x] of seq){face(c);await speak(x)}}
+async function play(seq){for(const [c,x,i] of seq){face(c);shown(i);await speak(x)}}
 const other=()=>A.people?P:steps[t].with||COACH;
 const label=c=>c===GUIDE?"INSTRUCTIONS":c!==COACH&&!A.people&&steps[t].as||c.title.replace(/^A /,"").toUpperCase();
 function line(...seq){resetInput();last=seq;seq.forEach(([c,x])=>talk.push({who:label(c),x}));return play(seq)}
 async function aside(x){const c=other();await play([[GUIDE,x]]);face(c);mode("ready")}
-function ask(){answer=[];asked=false;const q=steps[t],c=other();return q.setup?line([GUIDE,q.setup],[c,q.say]):line([c,q.say])}
+function ask(){answer=[];asked=false;const q=steps[t],c=other();return q.parts?line(...q.parts.map((x,i)=>[c,x,i]),[c,q.say]):q.setup?line([GUIDE,q.setup],[c,q.say]):line([c,q.say])}
 function take(x){
  if(!x||busy)return;stopListening();answer.push(x);talk.push({who:"STUDENT",x});save(false);
  const T=steps[t],all=answer.join(" ").replace(/[\u2018\u2019]/g,"'"),miss=(T.need||[]).find(n=>!n.re.test(all));
@@ -533,14 +684,15 @@ function take(x){
 $("again").onclick=()=>{repeats++;resetInput();play(last)};
 $("hint").onclick=()=>{hints++;aside(helpLine(steps[t].start))};
 $("swap").onclick=()=>{const all=english();if(!all.length)return;const now=voice().v,i=all.findIndex(v=>now&&v.name===now.name);
- picks[S.id]=all[(i+1)%all.length].name;try{localStorage.setItem("talkVoices",JSON.stringify(picks))}catch(e){}play(last)};
+ picks[S.id]=all[(i+1)%all.length].name;try{localStorage.setItem("talkVoicesUS",JSON.stringify(picks))}catch(e){}play(last)};
 
 /* ===================== WHAT GETS COPIED ===================== */
 const BAR="────────────────";
-const CHECKS={speech:["Job","Details","Person","Clear"],describe:["Topic","Big idea","Numbers","Compare","Clear"],claim:["Position","Correct","Proof","Reason","Clear"]};
+const CHECKS={speech:["Job","Details","Person","Clear"],describe:["Topic","Big idea","Details","Compare","Clear"],claim:["Position","Correct","Proof","Reason","Clear"],scene:["Answer","Picture","Complete","Clear"],opinion:["Opinion","Reason","Explain","Strong words","Clear"],summary:["Main points","Details","Connected","Word choice","Clear"]};
 /* the feedback boxes the AI fills in: one for each situation, claim, or question */
 function boxes(){
- const box=(name,k,extra=[])=>{const max=k==="speech"?2:3;return `${BAR}\n\n**${name}**\n\n**Overall Score [score]/${max}:** [stars]\n\n**Strengths**\n- ✅ [checklist word]: [proof]\n\n**Not Yet**\n- ❌ [checklist word]: [what is missing]\n- 🔄 [checklist word]: [what I started]\n- ✏️ Grammar: [my words] → [the correct way]\n\n**Try This**\n- ⬆️ [the ONE change that helps my score the most]\n- ✨ Stronger: "[my sentence, clearer, with my idea]"\n- 🗣️ Useful words: [two words or phrases]\n\n(Checklist words for this box: ${CHECKS[k].concat(extra).join(", ")})`};
+ const box=(name,k,extra=[],max=k==="speech"?2:3)=>{return `${BAR}\n\n**${name}**\n\n**Overall Score [score]/${max}:** [stars]\n\n**Strengths**\n- ✅ [checklist word]: [proof]\n\n**Not Yet**\n- ❌ [checklist word]: [what is missing]\n- 🔄 [checklist word]: [what I started]\n- ✏️ Grammar: [my words] → [the correct way]\n\n**Try This**\n- ⬆️ [the ONE change that helps my score the most]\n- ✨ Stronger: "[my sentence, clearer, with my idea]"\n- 🗣️ Useful words: [two words or phrases]\n\n(Checklist words for this box: ${CHECKS[k].concat(extra).join(", ")})`};
+ if(A.boxes){const b=A.boxes,one=box(b[0][0],b[0][1],[],b[0][2]);return b.length<2?one:`Make one box for EACH of these: ${b.map(x=>`${x[0]} (out of ${x[2]})`).join("; ")}. This is the layout:\n\n`+one}
  if(A.people)return box("MY CONVERSATION: "+P.short,"speech",["Answered the questions","Kept talking"]);
  if(A.n===4)return box("MY DESCRIPTION: Robotics Club","describe");
  if(A.n===6)return box("QUESTION #1: The Sleep Graph","describe")+"\n\n"+box("QUESTION #2: Grade 12 or Grade 9","claim")+`\n\n${BAR}\n\n**QUESTION #3: My Idea** (no score)\n\n- 💡 [one kind sentence about my idea]`;
@@ -549,14 +701,14 @@ function boxes(){
 }
 function copyText(){
  const g=A.graph&&GRAPHS[A.graph],strong=(A.steps||[]).filter(q=>q.strong);
- const score=A.people?"Give ONE score, from 0 to 2, for how well the student reached the goal in the whole conversation. \"Answered the questions\" and \"Kept talking\" are extra checklist items. They do not change the score."
+ const score=A.score?A.score:A.people?"Give ONE score, from 0 to 2, for how well the student reached the goal in the whole conversation. \"Answered the questions\" and \"Kept talking\" are extra checklist items. They do not change the score."
   :A.n===4?"Give ONE score, from 0 to 3, for the description. Use the student's answers to both questions together."
   :A.n===6?"Question 1 (describe the graph): 0 to 3. Question 2 (the claim): 0 to 3. Question 3 has no score."
   :`Give a separate score for each ${A.graph?"claim, from 0 to 3":"situation, from 0 to 2"}.`;
  return `You are a friendly English speaking coach. Score this speaking practice and give feedback to me, the student. I am a high school English learner in grade 9 or 10.
 
 ASSIGNMENT: ${A.title}
-${A.people?`GOAL: ${P.goal}\n`:""}${strong.length?`WHAT A STRONG ANSWER CAN INCLUDE (use this for feedback; not everything is needed for full points)\n${strong.map((q,i)=>`Situation ${i+1}: ${q.strong}`).join("\n")}\n`:""}${g?`GRAPH: "${g.title}" (${g.type} graph; ${g.yl.toLowerCase()})\n${g.x.map((x,i)=>`${x} = ${g.y[i]}`).join(", ")}\n`:""}
+${A.people?`GOAL: ${P.goal}\n`:""}${strong.length?`WHAT A STRONG ANSWER CAN INCLUDE (use this for feedback; not everything is needed for full points)\n${strong.map((q,i)=>`Situation ${i+1}: ${q.strong}`).join("\n")}\n`:""}${A.key?A.key+"\n":""}${g?`GRAPH: "${g.title}" (${g.type} graph; ${g.yl.toLowerCase()})\n${g.x.map((x,i)=>`${x} = ${g.y[i]}`).join(", ")}\n`:""}
 ${A.rubrics.map(r=>RUBRICS[r]).join("\n\n")}
 
 HOW TO SCORE
@@ -578,7 +730,7 @@ Write in simple English with a kind voice. Do NOT write paragraphs. Use the boxe
 - Grammar: show the ONE most useful mistake to fix in that answer. It does not lower the score if my meaning is clear. If I made no mistakes, leave that line out.
 - If there is nothing for Not Yet, write "- 🎉 Nothing! Great work." and use Try This to make a full-score answer even stronger.
 - Do not write the "Checklist words for this box" line in your answer.
-- Do not name any test, and do not add notes about what kind of score this is.${g?"\n- If I read the graph wrong, tell me where to look again. Do not tell me the answer or the correct number. Put a blank (___) in the \"Stronger\" sentence.":""}
+- Do not name any test, and do not add notes about what kind of score this is.${g?"\n- If I read the graph wrong, tell me where to look again. Do not tell me the answer or the correct number. Put a blank (___) in the \"Stronger\" sentence.":A.n===7?"\n- If I described the picture wrong, tell me where to look again. Do not tell me the answer.":A.n===9?"\n- If I left out a main point, give me a hint about which picture to look at. Do not tell me the whole point.":""}
 
 ${boxes()}
 
@@ -595,20 +747,22 @@ ${whole?"":"(The student stopped before the end. Score only the questions that h
 let whole=true;
 function finish(){save(true);ending(true,false)}
 function ending(done,old){
- whole=done;show("end");$("endTitle").textContent=!done?"This one is not finished. You can still copy it.":old?"Your saved conversation":"You finished! Get your score.";$("copied").textContent="";$("plain").hidden=true;$("copy").textContent="Copy my conversation";
+ whole=done;show("end");$("endNote").textContent=done?"":"This one is not finished. You can still copy it.";$("copied").textContent="";$("plain").hidden=true;$("copy").textContent="Copy my conversation";
  $("talk").innerHTML="";talk.forEach(l=>{const p=document.createElement("p");if(l.who==="STUDENT")p.className="me";p.textContent=l.x;$("talk").append(p)});
  S=GUIDE;host=$("endface");host.innerHTML=close(GUIDE.look);if(!old)speak(DONE);
 }
 $("copy").onclick=async()=>{
  const x=copyText(),box=$("plain");let ok=false;box.value=x;
  try{await navigator.clipboard.writeText(x);ok=true}catch(e){box.hidden=false;box.focus();box.select();box.setSelectionRange(0,x.length);try{ok=document.execCommand("copy")}catch(e2){}if(ok)box.hidden=true}
- $("copied").textContent=ok?"Copied! Go to step 2.":"Your browser did not copy it. Press and hold the text below, tap Select All, then Copy.";
+ $("copied").textContent=ok?"Copied! Now paste it into your AI tool.":"Your browser did not copy it. Press and hold the text below, tap Select All, then Copy.";
  $("copy").textContent=ok?"Copy again":"Try copying again";
 };
-$("retry").onclick=()=>{hush();if(location.hash!=="#"+A.n)location.hash="#"+A.n;else A.people?show("pick"):open_()};
-$("homeBtn").onclick=()=>{location.hash=""};
+
+
 if(RECORDED)$("swap").hidden=true;
 if(synth)synth.getVoices();
+/* teacher check: open the site with ?voices to see which voice each character uses */
+if(/[?&]voices\b/.test(location.search))voicesReady().then(()=>{$("who").textContent="| "+[GUIDE,COACH,...PEOPLE].map(c=>{S=c;const v=voice().v;return c.title+": "+(v?v.name+" ("+v.lang+")":"none")}).join(" | ");S=GUIDE});
 route();
 </script>
 </body>
