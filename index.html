@@ -147,7 +147,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
   <h2>Talk to someone</h2><div class="tiles" id="t1"></div>
   <h2>Talk about a graph</h2><div class="tiles" id="t2"></div>
   <h2>Talk about pictures and ideas</h2><div class="tiles" id="t3"></div>
-  <p class="soft" style="font-size:15px;margin-top:18px">Version 22 <span id="who"></span></p>
+  <p class="soft" style="font-size:15px;margin-top:18px">Version 23 <span id="who"></span></p>
 </section>
 
 <section id="pick" hidden>
@@ -676,7 +676,7 @@ function avatar(k){
 let henCount=0;
 /* the top beak stays still and the bottom beak drops by h; the mouth and tongue are clipped inside, behind the top beak */
 const jaw=h=>`M170 206Q174 ${224+h} 200 ${230+h}Q226 ${224+h} 230 206Z`,inside=h=>`M178 206Q182 ${215+h} 200 ${220+h}Q218 ${215+h} 222 206Z`;
-function henMouth(o){const h=2+Math.random()*28,v=o.closest("svg");o.querySelector(".jaw").setAttribute("d",jaw(h));v.querySelectorAll(".inside").forEach(p=>p.setAttribute("d",inside(h)));
+function henMouth(o,h){const v=o.closest("svg");o.querySelector(".jaw").setAttribute("d",jaw(h));v.querySelectorAll(".inside").forEach(p=>p.setAttribute("d",inside(h)));
  o.querySelector(".tongue").setAttribute("cy",218+h);o.querySelector(".wattle").setAttribute("transform",`translate(0 ${h})`)}
 function hen(k){
  const id="h"+(++henCount),wattle='<path d="M200 226C184 230 180 258 193 262Q200 263 200 256Q200 263 207 262C220 258 216 230 200 226Z" fill="#e5484d"/>';
@@ -871,6 +871,7 @@ const jump=h=>{history.pushState(null,"",h);route();if(!A.people)begin()};
 ["t1","t2","t3"].forEach(x=>$(x).onclick=e=>{const a=e.target.closest("a");if(a){e.preventDefault();jump(a.getAttribute("href"))}});
 $("how").onclick=()=>jump("#how");
 async function begin(){
+ if(RECORDED&&!audioCtx)try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume()}catch(e){}
  if(A.how){$("start").hidden=true;const me=run;await voicesReady();if(me!==run)return;await play(HOWTO.map(([x,i])=>[GUIDE,x,i]));shown();mode("wait");$("start").textContent="Play again";$("start").hidden=false;return}
  talk=[];hints=repeats=0;t=lost=0;steps=A.people?P.turns:A.steps;$("start").hidden=true;$("controls").hidden=$("helpers").hidden=false;resetInput();
  if(RECORDED&&synth)synth.speak(new SpeechSynthesisUtterance(""));
@@ -879,12 +880,45 @@ async function begin(){
 }
 
 /* ===================== VOICE OUT ===================== */
-let mouthTimer;
+/* The mouth follows the voice. The browser says when each word starts (or, if it does not, the time is estimated),
+   and the letters of the word decide the shape: closed for m, b, p; wide open for a, o; small and round for u, w.
+   With recordings (RECORDED), the mouth follows the real loudness instead. */
+const LIPS=(()=>{const m={};const put=(l,o,w)=>[...l].forEach(c=>m[c]=[o,w]);put("a",1,.75);put("o",.8,.3);put("e",.62,.9);put("i",.45,1);put("y",.4,.9);put("u",.45,.15);put("w",.28,.05);put("mbp",0,.5);put("fv",.1,.6);put("lnrtdszckgqxjh",.26,.6);put("0123456789",.6,.6);return m})();
+let lips=[],lipOpen=0,lipWide=.5,lipOn=false,lipFrame=0,pace=62,lastWord=null,meter=null;
+function drawMouth(){
+ const o=host.querySelector(".open"),smile=host.querySelector(".smile");if(!o)return;const shut=lipOpen<.06;
+ o.setAttribute("visibility",shut?"hidden":"visible");smile.setAttribute("visibility",shut?"visible":"hidden");if(shut)return;
+ if(o.dataset.hen!==undefined)return henMouth(o,1+lipOpen*30);
+ const m=o.querySelector(".mo"),g=o.querySelector(".to"),h=1.5+lipOpen*15;m.setAttribute("ry",h);m.setAttribute("rx",13+lipWide*14);g.setAttribute("ry",h*.35);g.setAttribute("rx",6+lipWide*7);g.setAttribute("cy",264+h*.55);
+}
+function lipStep(){
+ if(!lipOn)return;const now=performance.now();let to=[0,.5];
+ if(meter){const d=meter.data;meter.node.getByteTimeDomainData(d);let q=0;for(const v of d)q+=(v-128)*(v-128);to=[Math.min(1,Math.sqrt(q/d.length)/26),.6]}
+ else{while(lips.length&&lips[0].end<=now)lips.shift();if(lips.length&&lips[0].start<=now)to=lips[0].shape}
+ lipOpen+=(to[0]-lipOpen)*(to[0]<lipOpen?.55:.45);lipWide+=(to[1]-lipWide)*.35;drawMouth();lipFrame=requestAnimationFrame(lipStep);
+}
 function mouth(on){
- clearInterval(mouthTimer);const f=host,o=f.querySelector(".open"),s=f.querySelector(".smile");if(!o)return;
- o.setAttribute("visibility",on?"visible":"hidden");s.setAttribute("visibility",on?"hidden":"visible");
- if(on)mouthTimer=setInterval(()=>{if(o.dataset.hen!==undefined)return henMouth(o);const h=2+Math.random()*13,w=16+Math.random()*9;const m=o.querySelector(".mo"),g=o.querySelector(".to");
-  m.setAttribute("ry",h);m.setAttribute("rx",w);g.setAttribute("ry",h*.35);g.setAttribute("cy",264+h*.55)},105);
+ cancelAnimationFrame(lipFrame);lips=[];lastWord=null;lipOn=on;lipOpen=0;drawMouth();if(on)lipFrame=requestAnimationFrame(lipStep);
+}
+/* put one word on the schedule, starting at time "at"; returns when it ends */
+function lipWord(word,at){
+ const l=[...word.toLowerCase()].filter(c=>LIPS[c]);if(l.length>2&&l[l.length-1]==="e")l.pop();
+ l.forEach(c=>{const long=/[aeiou]/.test(c)?1.25:/\d/.test(c)?4:.85,end=at+pace*long;lips.push({start:at,end,shape:LIPS[c]});at=end});return at;
+}
+/* the browser says a word starts now */
+function lipHeard(text,i){
+ const w=(/^[^\s]+/.exec(text.slice(i))||[""])[0],now=performance.now();
+ if(lastWord&&!/[.,?!]/.test(lastWord.gap(text,i))){const p=(now-lastWord.at)/Math.max(2,i-lastWord.i);if(p>25&&p<160)pace+=(p-pace)*.25}
+ lips=[];lipWord(w,now);lastWord={at:now,i,gap:(t,j)=>t.slice(i,j)};
+}
+/* no word news from this voice: estimate the whole line, with a rest at commas and periods */
+function lipGuess(text){let at=performance.now();text.split(/\s+/).forEach(w=>{at=lipWord(w,at)+pace*.6+(/[.?!]/.test(w)?pace*6:/,/.test(w)?pace*3:0)})}
+/* listen to the loudness of a recording; if that is not allowed here, the estimate is used */
+let audioCtx=null,analyser=null;
+function hearRecording(){
+ if(analyser||!audioCtx||audioCtx.state!=="running")return !!analyser;
+ try{const src=audioCtx.createMediaElementSource(player),n=audioCtx.createAnalyser();n.fftSize=512;src.connect(n);n.connect(audioCtx.destination);analyser={node:n,data:new Uint8Array(512)}}catch(e){}
+ return !!analyser;
 }
 
 function anyEnglish(){return synth?synth.getVoices().filter(v=>/^en/i.test(v.lang)&&!/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|rocko|fred|ralph|kathy/i.test(v.name)):[]}
@@ -908,15 +942,15 @@ function lock(on){busy=on;ui()}
 const player=new Audio();
 /* spoken only; the words appear by themselves only if this device has no working voice */
 function speak(text){
- const id=++run;stopListening();lock(true);mode("talking");mouth(true);$("cap").textContent=text;$("cap").hidden=!WORDS;
+ const id=++run;stopListening();lock(true);mode("talking");meter=null;mouth(true);$("cap").textContent=text;$("cap").hidden=!WORDS;
  return new Promise(done=>{
   const rate=.98,guess=1200+text.length*78;let over=false,began=false;
   const fin=()=>{if(over)return;over=true;clearTimeout(w0);clearTimeout(w1);clearTimeout(w2);if(id!==run)return;mouth(false);lock(false);mode("ready");done()};
   skipLine=()=>{if(id===run){player.pause();fin();if(synth)synth.cancel()}};
-  const w0=setTimeout(()=>{if(!began&&id===run)$("cap").hidden=false},synth?2500:0),w1=setTimeout(()=>{if(!began)fin()},guess),w2=setTimeout(fin,guess*2.2+2500);
+  const w0=setTimeout(()=>{if(!began&&id===run){$("cap").hidden=false;lipGuess(text)}},synth?2500:0),w1=setTimeout(()=>{if(!began)fin()},guess),w2=setTimeout(fin,guess*2.2+2500);
   const file=RECORDED&&FILES.get(S.id+"|"+text);
   if(file){let used=false;const back=()=>{if(!used&&id===run&&!over){used=true;device()}};
-   player.onplaying=()=>{began=true;if(id===run)$("cap").hidden=!WORDS};player.onended=fin;player.onerror=back;
+   player.onplaying=()=>{began=true;if(id===run){if(hearRecording())meter=analyser;else lipGuess(text)}if(id===run)$("cap").hidden=!WORDS};player.onended=fin;player.onerror=back;
    player.src=`audio/${file}.mp3`;player.play().catch(back)}
   else device();
   function device(){
@@ -925,7 +959,9 @@ function speak(text){
   (sayLike(text).match(/[^.?!]+[.?!]+|[^.?!]+$/g)||[text]).forEach(p=>{const k=bits.length-1;if(k>=0&&(bits[k]+p).length<150)bits[k]+=p;else bits.push(p)});
   (function next(){
    if(id!==run||over)return;const u=new SpeechSynthesisUtterance(bits[i++].trim());if(c.v)u.voice=c.v;u.lang=c.v?c.v.lang:"en-US";u.rate=rate;u.pitch=c.p;
-   u.onstart=()=>{began=true;if(id===run)$("cap").hidden=!WORDS};u.onend=()=>i<bits.length?next():fin();window._u=u;synth.speak(u)})();
+   let told=false;const words=u.text;
+   u.onboundary=e=>{if(id!==run||(e.name&&e.name!=="word"))return;told=true;lipHeard(words,e.charIndex||0)};
+   u.onstart=()=>{began=true;if(id===run){lips=[];lastWord=null;setTimeout(()=>{if(!told&&!over&&id===run&&window._u===u)lipGuess(words.slice(Math.round(90/pace)))},90)}if(id===run)$("cap").hidden=!WORDS};u.onend=()=>{if(id===run)lips=[];i<bits.length?next():fin()};window._u=u;synth.speak(u)})();
   }
  });
 }
